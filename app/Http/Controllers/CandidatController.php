@@ -2,19 +2,23 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreCandidatRequest;
-use App\Http\Requests\UpdateCandidatRequest;
+use App\Http\Requests\CandidatRequest;
 use App\Models\Candidat;
 use App\Models\Offer;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
+use Illuminate\View\View;
 
+// Liste, détail et ajout : éditeurs et admins (middleware role dans routes/web.php).
+// Modification et suppression : admin seulement (Gate modifier-donnees).
 class CandidatController extends Controller
 {
     /**
      * Liste des candidats.
      */
-    public function index()
+    public function index(): View
     {
-        $candidats = Candidat::withCount('offers')->orderBy('lastname')->get();
+        $candidats = Candidat::withCount('offers')->orderBy('lastname')->paginate(15);
 
         return view('candidats.index', compact('candidats'));
     }
@@ -22,7 +26,7 @@ class CandidatController extends Controller
     /**
      * Formulaire d'ajout.
      */
-    public function create()
+    public function create(): View
     {
         $offers = Offer::with('company')->orderBy('name')->get();
 
@@ -32,12 +36,13 @@ class CandidatController extends Controller
     /**
      * Enregistre un nouveau candidat et ses candidatures.
      */
-    public function store(StoreCandidatRequest $request)
+    public function store(CandidatRequest $request): RedirectResponse
     {
         $candidat = Candidat::create($request->safe()->only(['firstname', 'lastname']));
 
         // Relation many-to-many : on enregistre les offres choisies dans la table pivot
-        $candidat->offers()->sync($request->input('offers', []));
+        // validated() : on ne prend que les données passées par la validation
+        $candidat->offers()->sync($request->validated('offers') ?? []);
 
         return redirect()
             ->route('candidats.index')
@@ -47,7 +52,7 @@ class CandidatController extends Controller
     /**
      * Détail d'un candidat avec ses candidatures.
      */
-    public function show(Candidat $candidat)
+    public function show(Candidat $candidat): View
     {
         $candidat->load('offers.company', 'offers.user');
 
@@ -57,7 +62,8 @@ class CandidatController extends Controller
     /**
      * Formulaire de modification.
      */
-    public function edit(Candidat $candidat)
+    #[Authorize('modifier-donnees')]
+    public function edit(Candidat $candidat): View
     {
         $offers = Offer::with('company')->orderBy('name')->get();
 
@@ -67,10 +73,11 @@ class CandidatController extends Controller
     /**
      * Met à jour un candidat et ses candidatures.
      */
-    public function update(UpdateCandidatRequest $request, Candidat $candidat)
+    #[Authorize('modifier-donnees')]
+    public function update(CandidatRequest $request, Candidat $candidat): RedirectResponse
     {
         $candidat->update($request->safe()->only(['firstname', 'lastname']));
-        $candidat->offers()->sync($request->input('offers', []));
+        $candidat->offers()->sync($request->validated('offers') ?? []);
 
         return redirect()
             ->route('candidats.index')
@@ -80,7 +87,8 @@ class CandidatController extends Controller
     /**
      * Supprime un candidat (ses candidatures sont supprimées en cascade).
      */
-    public function destroy(Candidat $candidat)
+    #[Authorize('modifier-donnees')]
+    public function destroy(Candidat $candidat): RedirectResponse
     {
         $candidat->delete();
 

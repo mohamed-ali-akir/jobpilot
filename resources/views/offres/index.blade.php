@@ -6,7 +6,7 @@
     <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
             <flux:heading size="xl" level="1">{{ $titre }}</flux:heading>
-            <flux:text>{{ $offers->count() }} offre(s) publiée(s)</flux:text>
+            <flux:text>{{ $offers->total() }} offre(s) publiée(s)</flux:text>
         </div>
         @can('create', App\Models\Offer::class)
             <flux:button variant="primary" icon="plus" :href="route('offres.create')">Ajouter une offre</flux:button>
@@ -33,4 +33,7 @@
             <flux:text>Aucune offre pour le moment.</flux:text>
         @endforelse
     </div>
+
+    {{-- Liens vers les autres pages (rien ne s'affiche s'il n'y a qu'une page) --}}
+    <div class="mt-6">{{ $offers->links() }}</div>
 @endsection

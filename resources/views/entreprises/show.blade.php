@@ -10,7 +10,9 @@
             <flux:heading size="xl" level="1">{{ $company->nom }}</flux:heading>
             <flux:text>{{ $company->offers->count() }} offre(s) publiée(s)</flux:text>
         </div>
-        <flux:button icon="pencil-square" :href="route('entreprises.edit', $company)">Modifier</flux:button>
+        @can('modifier-donnees')
+            <flux:button icon="pencil-square" :href="route('entreprises.edit', $company)">Modifier</flux:button>
+        @endcan
     </div>
 
     {{-- Relation hasMany : $company->offers --}}

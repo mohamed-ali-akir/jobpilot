@@ -32,6 +32,8 @@ class AppServiceProvider extends ServiceProvider
         // Gates : autorisations générales, qui ne portent pas sur un modèle précis
         Gate::define('gerer-utilisateurs', fn (User $user) => $user->isAdmin());
         Gate::define('gerer-donnees', fn (User $user) => $user->hasRole(Role::Editeur, Role::Admin));
+        // Entreprises et candidats n'ont pas d'auteur : seul l'admin les modifie ou les supprime
+        Gate::define('modifier-donnees', fn (User $user) => $user->isAdmin());
         Gate::define('candidater', fn (User $user) => $user->isCandidat());
 
         // Erreur explicite si on oublie un with() (problème N+1), sauf en production

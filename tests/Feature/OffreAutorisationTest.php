@@ -239,3 +239,97 @@ test('un nouvel inscrit est visiteur, même s\'il envoie un champ role', functio
 
     expect(User::firstWhere('email', 'pirate@example.com')->role)->toBe(Role::Visiteur);
 });
+
+// ---------- Candidat ----------
+
+test('un candidat ne peut ni créer, ni modifier, ni supprimer une offre', function () {
+    $offer = Offer::factory()->create();
+    $this->actingAs(User::factory()->candidat()->create());
+
+    $this->get(route('offres.mine'))->assertForbidden();
+    $this->get(route('offres.create'))->assertForbidden();
+    $this->post(route('offres.store'), donneesOffre())->assertForbidden();
+    $this->get(route('offres.edit', $offer))->assertForbidden();
+    $this->put(route('offres.update', $offer), donneesOffre())->assertForbidden();
+    $this->delete(route('offres.destroy', $offer))->assertForbidden();
+
+    $this->assertModelExists($offer);
+    expect(Offer::count())->toBe(1);
+});
+
+test('un candidat voit les offres et accède à son profil', function () {
+    $offer = Offer::factory()->create();
+    $this->actingAs(User::factory()->candidat()->create());
+
+    $this->get(route('offres.index'))->assertOk()->assertDontSee('Ajouter une offre');
+    $this->get(route('offres.show', $offer))->assertOk()->assertDontSee('Candidats (');
+    $this->get(route('profil'))->assertOk()->assertSee('Candidat');
+});
+
+// ---------- Gestion des rôles ----------
+
+test('seul un admin peut changer un rôle', function () {
+    $cible = User::factory()->create();
+    $autres = [
+        User::factory()->create(),            // visiteur
+        User::factory()->candidat()->create(),
+        User::factory()->editeur()->create(),
+    ];
+
+    foreach ($autres as $user) {
+        $this->actingAs($user)
+            ->patch(route('admin.users.role', $cible), ['role' => 'admin'])
+            ->assertForbidden();
+    }
+
+    // Personne ne peut non plus se donner le rôle admin à soi-même
+    $editeur = $autres[2];
+    $this->actingAs($editeur)
+        ->patch(route('admin.users.role', $editeur), ['role' => 'admin'])
+        ->assertForbidden();
+
+    expect($cible->fresh()->role)->toBe(Role::Visiteur);
+    expect($editeur->fresh()->role)->toBe(Role::Editeur);
+});
+
+test('un admin peut donner chacun des quatre rôles', function () {
+    $user = User::factory()->create();
+    $this->actingAs(User::factory()->admin()->create());
+
+    foreach (Role::cases() as $role) {
+        $this->patch(route('admin.users.role', $user), ['role' => $role->value])
+            ->assertSessionHas('success');
+
+        expect($user->fresh()->role)->toBe($role);
+    }
+});
+
+// ---------- Compte dont l'e-mail n'est pas vérifié ----------
+
+test('un compte non vérifié est renvoyé vers la vérification de l\'e-mail', function () {
+    $offer = Offer::factory()->create();
+    $verification = route('verification.notice');
+
+    // Même un admin doit d'abord vérifier son e-mail
+    $this->actingAs(User::factory()->admin()->unverified()->create());
+
+    $this->get(route('dashboard'))->assertRedirect($verification);
+    $this->get(route('offres.create'))->assertRedirect($verification);
+    $this->post(route('offres.store'), donneesOffre())->assertRedirect($verification);
+    $this->delete(route('offres.destroy', $offer))->assertRedirect($verification);
+    $this->get(route('entreprises.index'))->assertRedirect($verification);
+    $this->get(route('candidats.index'))->assertRedirect($verification);
+    $this->get(route('admin.users.index'))->assertRedirect($verification);
+
+    $this->assertModelExists($offer);
+    expect(Offer::count())->toBe(1);
+});
+
+test('un compte non vérifié voit quand même les offres et son profil', function () {
+    $offer = Offer::factory()->create();
+    $this->actingAs(User::factory()->unverified()->create());
+
+    $this->get(route('offres.index'))->assertOk();
+    $this->get(route('offres.show', $offer))->assertOk();
+    $this->get(route('profil'))->assertOk();
+});

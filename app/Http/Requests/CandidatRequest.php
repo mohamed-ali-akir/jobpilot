@@ -5,19 +5,16 @@ namespace App\Http\Requests;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
-class UpdateCandidatRequest extends FormRequest
+// Une seule classe pour l'ajout et la modification : les règles sont les mêmes
+class CandidatRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
     public function authorize(): bool
     {
+        // Les droits sont vérifiés par le middleware role et par #[Authorize] sur le contrôleur
         return true;
     }
 
     /**
-     * Get the validation rules that apply to the request.
-     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
@@ -26,7 +23,8 @@ class UpdateCandidatRequest extends FormRequest
             'firstname' => ['required', 'string', 'max:255'],
             'lastname' => ['required', 'string', 'max:255'],
             'offers' => ['nullable', 'array'],
-            'offers.*' => ['exists:offers,id'],
+            // Chaque offre cochée : un identifiant entier, qui existe, sans doublon
+            'offers.*' => ['integer', 'distinct', 'exists:offers,id'],
         ];
     }
 
@@ -40,6 +38,8 @@ class UpdateCandidatRequest extends FormRequest
         return [
             'firstname.required' => 'Le prénom est obligatoire.',
             'lastname.required' => 'Le nom est obligatoire.',
+            'offers.*.integer' => 'Une des offres sélectionnées n\'est pas valide.',
+            'offers.*.distinct' => 'Une offre est sélectionnée deux fois.',
             'offers.*.exists' => 'Une des offres sélectionnées n\'existe pas.',
         ];
     }

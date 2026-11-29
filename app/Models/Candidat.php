@@ -20,6 +20,8 @@ class Candidat extends Model
 
     /**
      * Les offres auxquelles le candidat a postulé (relation n-n via la table candidat_offer).
+     *
+     * @return BelongsToMany<Offer, $this>
      */
     public function offers(): BelongsToMany
     {
@@ -35,6 +37,7 @@ class Candidat extends Model
     }
 
     // Le compte utilisateur du candidat (vide pour les candidats saisis par un éditeur)
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

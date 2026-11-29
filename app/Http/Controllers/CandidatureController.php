@@ -5,28 +5,37 @@ namespace App\Http\Controllers;
 use App\Models\Candidat;
 use App\Models\Offer;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Routing\Attributes\Controllers\Middleware;
+use Illuminate\View\View;
 
+// Connexion et e-mail vérifié obligatoires, comme pour publier une offre
 #[Middleware('auth')]
+#[Middleware('verified')]
+// Pas plus de 60 candidatures ou retraits par minute et par utilisateur
+#[Middleware('throttle:60,1', only: ['store', 'destroy'])]
 class CandidatureController extends Controller
 {
     // Mes candidatures : réservé au rôle candidat (Gate)
     #[Authorize('candidater')]
-    public function index(Request $request)
+    public function index(Request $request): View
     {
-        $offers = $request->user()->candidat?->offers()
-            ->with('company')
-            ->orderByPivot('created_at', 'desc')
-            ->get() ?? collect();
+        $candidat = $request->user()->candidat;
+
+        // Pas encore de fiche candidat = aucune candidature : on affiche une page vide
+        $offers = $candidat
+            ? $candidat->offers()->with('company')->orderByPivot('created_at', 'desc')->paginate(15)
+            : new LengthAwarePaginator([], 0, 15);
 
         return view('candidatures.index', compact('offers'));
     }
 
     // Postuler : candidat qui n'a pas encore postulé (Policy apply)
     #[Authorize('apply', 'offer')]
-    public function store(Request $request, Offer $offer)
+    public function store(Request $request, Offer $offer): RedirectResponse
     {
         $candidat = $this->ficheCandidat($request->user());
         $candidat->offers()->syncWithoutDetaching([$offer->id]);
@@ -36,7 +45,7 @@ class CandidatureController extends Controller
 
     // Retirer : candidat qui a déjà postulé (Policy withdraw)
     #[Authorize('withdraw', 'offer')]
-    public function destroy(Request $request, Offer $offer)
+    public function destroy(Request $request, Offer $offer): RedirectResponse
     {
         $request->user()->candidat->offers()->detach($offer->id);
 
