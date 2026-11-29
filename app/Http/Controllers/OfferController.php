@@ -18,7 +18,8 @@ class OfferController extends Controller
 {
     public function index(): View
     {
-        $offers = Offer::with('company', 'user')->withCount('candidats')->latest()->get();
+        // paginate(10) : 10 offres par page, au lieu de charger toute la table
+        $offers = Offer::with('company', 'user')->withCount('candidats')->latest()->paginate(10);
 
         return view('offres.index', ['offers' => $offers, 'titre' => 'Offres d\'emploi']);
     }
@@ -28,7 +29,7 @@ class OfferController extends Controller
     public function mine(Request $request): View
     {
         $offers = $request->user()->offers()
-            ->with('company', 'user')->withCount('candidats')->latest()->get();
+            ->with('company', 'user')->withCount('candidats')->latest()->paginate(10);
 
         return view('offres.index', ['offers' => $offers, 'titre' => 'Mes offres']);
     }

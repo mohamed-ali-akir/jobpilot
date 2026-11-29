@@ -17,7 +17,7 @@ class CandidatController extends Controller
      */
     public function index()
     {
-        $candidats = Candidat::withCount('offers')->orderBy('lastname')->get();
+        $candidats = Candidat::withCount('offers')->orderBy('lastname')->paginate(15);
 
         return view('candidats.index', compact('candidats'));
     }
