@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CandidatureController;
 use App\Http\Controllers\Api\CompanyController;
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +16,10 @@ Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+
+    // Candidatures : toutes les routes avec jeton, droits dans CandidaturePolicy
+    // Pas de modification : une candidature (ligne de candidat_offer) n'a rien à changer
+    Route::apiResource('candidatures', CandidatureController::class)->except(['update']);
 });
 
 // Lecture publique
