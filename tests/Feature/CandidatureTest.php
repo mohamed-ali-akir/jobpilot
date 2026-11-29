@@ -114,3 +114,15 @@ test('supprimer le compte supprime la fiche candidat', function () {
     expect(Candidat::count())->toBe(0);
     expect($offer->candidats()->count())->toBe(0);
 });
+
+test('un candidat dont l\'e-mail n\'est pas vérifié ne peut pas postuler', function () {
+    $user = User::factory()->candidat()->unverified()->create();
+    $offer = Offer::factory()->create();
+
+    $this->actingAs($user)->post(route('candidatures.store', $offer))
+        ->assertRedirect(route('verification.notice'));
+    $this->actingAs($user)->get(route('candidatures.index'))
+        ->assertRedirect(route('verification.notice'));
+
+    expect(Candidat::count())->toBe(0);
+});
