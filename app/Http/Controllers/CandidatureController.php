@@ -9,7 +9,9 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Routing\Attributes\Controllers\Middleware;
 
+// Connexion et e-mail vérifié obligatoires, comme pour publier une offre
 #[Middleware('auth')]
+#[Middleware('verified')]
 class CandidatureController extends Controller
 {
     // Mes candidatures : réservé au rôle candidat (Gate)
