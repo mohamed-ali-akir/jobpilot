@@ -2,8 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreCompanyRequest;
-use App\Http\Requests\UpdateCompanyRequest;
+use App\Http\Requests\CompanyRequest;
 use App\Models\Company;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 
@@ -32,7 +31,7 @@ class CompanyController extends Controller
     /**
      * Enregistre une nouvelle entreprise.
      */
-    public function store(StoreCompanyRequest $request)
+    public function store(CompanyRequest $request)
     {
         Company::create($request->validated());
 
@@ -64,7 +63,7 @@ class CompanyController extends Controller
      * Met à jour une entreprise.
      */
     #[Authorize('modifier-donnees')]
-    public function update(UpdateCompanyRequest $request, Company $company)
+    public function update(CompanyRequest $request, Company $company)
     {
         $company->update($request->validated());
 

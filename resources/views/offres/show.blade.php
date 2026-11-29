@@ -24,7 +24,8 @@
 
         @can('withdraw', $offer)
             <div class="mt-6 flex flex-wrap items-center gap-4">
-                <flux:text>Vous avez postulé le {{ auth()->user()->candidat->offers()->whereKey($offer->id)->first()->pivot->created_at->format('d/m/Y') }}.</flux:text>
+                {{-- $maCandidature est préparée par OfferController@show : pas de requête dans la vue --}}
+                <flux:text>Vous avez postulé le {{ $maCandidature->pivot->created_at->format('d/m/Y') }}.</flux:text>
                 <form action="{{ route('candidatures.destroy', $offer) }}" method="POST"
                       onsubmit="return confirm('Retirer cette candidature ?')">
                     @csrf

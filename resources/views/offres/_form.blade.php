@@ -19,6 +19,6 @@
 
 <flux:input name="date_debut" type="date" label="Date de début" :value="old('date_debut', $offer?->date_debut?->format('Y-m-d'))" required />
 
-<flux:input name="salaire" type="number" min="0" label="Salaire mensuel (€)" :value="old('salaire', $offer?->salaire)" required />
+<flux:input name="salaire" type="number" min="0" max="100000" label="Salaire mensuel (€)" :value="old('salaire', $offer?->salaire)" required />
 
 <flux:input name="address" label="Localisation" placeholder="Ex : Lyon" :value="old('address', $offer?->address)" required />

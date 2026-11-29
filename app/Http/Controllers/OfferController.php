@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Routing\Attributes\Controllers\Middleware;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 // Connexion obligatoire, SAUF pour consulter les offres (liste et détail)
@@ -52,11 +53,20 @@ class OfferController extends Controller
         return to_route('offres.index')->with('success', 'Offre ajoutée avec succès.');
     }
 
-    public function show(Offer $offer): View
+    public function show(Request $request, Offer $offer): View
     {
-        $offer->load('company', 'user', 'candidats');
+        $offer->load('company', 'user');
 
-        return view('offres.show', compact('offer'));
+        // La liste des candidats n'est chargée que pour ceux qui ont le droit de la voir
+        if (Gate::allows('gerer-donnees')) {
+            $offer->load('candidats');
+        }
+
+        // Candidature de l'utilisateur connecté à cette offre (null s'il n'a pas postulé) :
+        // la vue y lit la date, sans faire de requête elle-même
+        $maCandidature = $request->user()?->candidat?->offers()->whereKey($offer->id)->first();
+
+        return view('offres.show', compact('offer', 'maCandidature'));
     }
 
     #[Authorize('update', 'offer')] // 'offer' = nom du paramètre dans l'URL
