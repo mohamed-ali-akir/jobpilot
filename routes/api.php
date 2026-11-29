@@ -19,19 +19,26 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Candidatures : toutes les routes avec jeton, droits dans CandidaturePolicy
     // Pas de modification : une candidature (ligne de candidat_offer) n'a rien à changer
-    Route::apiResource('candidatures', CandidatureController::class)->except(['update']);
+    Route::apiResource('candidatures', CandidatureController::class)
+        ->except(['update'])
+        ->names('api.candidatures');
 });
+
+// Les noms des routes API commencent par « api. » : sinon ils remplacent ceux du site
+// (entreprises.index, candidatures.store...) et route() renverrait vers /api
 
 // Lecture publique
 Route::apiResource('entreprises', CompanyController::class)
     ->only(['index', 'show'])
-    ->parameters(['entreprises' => 'company']);
+    ->parameters(['entreprises' => 'company'])
+    ->names('api.entreprises');
 // TODO : offres (à faire par moi)
 
 // Écriture : jeton obligatoire (401 sinon) et rôle admin (403 sinon)
 Route::middleware(['auth:sanctum', 'can:admin'])->group(function () {
     Route::apiResource('entreprises', CompanyController::class)
         ->except(['index', 'show'])
-        ->parameters(['entreprises' => 'company']);
+        ->parameters(['entreprises' => 'company'])
+        ->names('api.entreprises');
     // TODO : offres (à faire par moi)
 });

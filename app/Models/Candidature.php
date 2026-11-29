@@ -13,11 +13,13 @@ class Candidature extends Model
     // candidat_id n'est volontairement PAS remplissable : il vient du jeton
     protected $fillable = ['offer_id'];
 
+    /** @return BelongsTo<Candidat, $this> */
     public function candidat(): BelongsTo
     {
         return $this->belongsTo(Candidat::class);
     }
 
+    /** @return BelongsTo<Offer, $this> */
     public function offer(): BelongsTo
     {
         return $this->belongsTo(Offer::class);
