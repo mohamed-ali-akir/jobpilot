@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard')
+@section('title', 'Tableau de bord')
 
 @section('content')
     <flux:heading size="xl" level="1" class="mb-6">Tableau de bord JobPilot</flux:heading>
