@@ -6,11 +6,12 @@
     <body class="min-h-screen bg-white dark:bg-zinc-800">
         <flux:sidebar sticky collapsible="mobile" class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:sidebar.header>
-                <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate />
+                {{-- Le logo ramène à l'accueil (les offres), visible même par un invité --}}
+                <x-app-logo :sidebar="true" href="{{ route('home') }}" />
                 <flux:sidebar.collapse class="lg:hidden" />
             </flux:sidebar.header>
 
-                       <flux:sidebar.nav>
+            <flux:sidebar.nav>
                 @auth
                     <flux:sidebar.group :heading="__('Platform')" class="grid">
                         <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
@@ -60,17 +61,7 @@
 
             <flux:spacer />
 
-            <flux:sidebar.nav>
-                <flux:sidebar.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit" target="_blank">
-                    {{ __('Repository') }}
-                </flux:sidebar.item>
-
-                <flux:sidebar.item icon="book-open-text" href="https://laravel.com/docs/starter-kits#livewire" target="_blank">
-                    {{ __('Documentation') }}
-                </flux:sidebar.item>
-            </flux:sidebar.nav>
-
-                        @auth
+            @auth
                 <div class="hidden items-center justify-between px-2 lg:flex">
                     <flux:text size="sm">Mon rôle</flux:text>
                     <flux:badge size="sm">{{ auth()->user()->role->label() }}</flux:badge>
