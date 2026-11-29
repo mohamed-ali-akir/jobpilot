@@ -15,6 +15,8 @@ use Illuminate\View\View;
 // Connexion et e-mail vérifié obligatoires, comme pour publier une offre
 #[Middleware('auth')]
 #[Middleware('verified')]
+// Pas plus de 60 candidatures ou retraits par minute et par utilisateur
+#[Middleware('throttle:60,1', only: ['store', 'destroy'])]
 class CandidatureController extends Controller
 {
     // Mes candidatures : réservé au rôle candidat (Gate)
