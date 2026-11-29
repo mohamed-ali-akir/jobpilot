@@ -23,15 +23,17 @@
                     </flux:table.cell>
                     <flux:table.cell>{{ $company->offers_count }}</flux:table.cell>
                     <flux:table.cell align="end">
-                        <div class="flex justify-end gap-2">
-                            <flux:button size="sm" icon="pencil-square" :href="route('entreprises.edit', $company)">Modifier</flux:button>
-                            <form action="{{ route('entreprises.destroy', $company) }}" method="POST"
-                                  onsubmit="return confirm('Confirmer la suppression de cette entreprise ?')">
-                                @csrf
-                                @method('DELETE')
-                                <flux:button size="sm" variant="danger" icon="trash" type="submit">Supprimer</flux:button>
-                            </form>
-                        </div>
+                        @can('modifier-donnees')
+                            <div class="flex justify-end gap-2">
+                                <flux:button size="sm" icon="pencil-square" :href="route('entreprises.edit', $company)">Modifier</flux:button>
+                                <form action="{{ route('entreprises.destroy', $company) }}" method="POST"
+                                      onsubmit="return confirm('Confirmer la suppression de cette entreprise ?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <flux:button size="sm" variant="danger" icon="trash" type="submit">Supprimer</flux:button>
+                                </form>
+                            </div>
+                        @endcan
                     </flux:table.cell>
                 </flux:table.row>
             @empty

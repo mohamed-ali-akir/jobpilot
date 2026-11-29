@@ -5,7 +5,10 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCompanyRequest;
 use App\Http\Requests\UpdateCompanyRequest;
 use App\Models\Company;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
 
+// Liste, détail et ajout : éditeurs et admins (middleware role dans routes/web.php).
+// Modification et suppression : admin seulement (Gate modifier-donnees).
 class CompanyController extends Controller
 {
     /**
@@ -51,6 +54,7 @@ class CompanyController extends Controller
     /**
      * Formulaire de modification.
      */
+    #[Authorize('modifier-donnees')]
     public function edit(Company $company)
     {
         return view('entreprises.edit', compact('company'));
@@ -59,6 +63,7 @@ class CompanyController extends Controller
     /**
      * Met à jour une entreprise.
      */
+    #[Authorize('modifier-donnees')]
     public function update(UpdateCompanyRequest $request, Company $company)
     {
         $company->update($request->validated());
@@ -71,6 +76,7 @@ class CompanyController extends Controller
     /**
      * Supprime une entreprise (refusé si elle a encore des offres).
      */
+    #[Authorize('modifier-donnees')]
     public function destroy(Company $company)
     {
         if ($company->offers()->exists()) {

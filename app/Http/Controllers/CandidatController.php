@@ -6,7 +6,10 @@ use App\Http\Requests\StoreCandidatRequest;
 use App\Http\Requests\UpdateCandidatRequest;
 use App\Models\Candidat;
 use App\Models\Offer;
+use Illuminate\Routing\Attributes\Controllers\Authorize;
 
+// Liste, détail et ajout : éditeurs et admins (middleware role dans routes/web.php).
+// Modification et suppression : admin seulement (Gate modifier-donnees).
 class CandidatController extends Controller
 {
     /**
@@ -57,6 +60,7 @@ class CandidatController extends Controller
     /**
      * Formulaire de modification.
      */
+    #[Authorize('modifier-donnees')]
     public function edit(Candidat $candidat)
     {
         $offers = Offer::with('company')->orderBy('name')->get();
@@ -67,6 +71,7 @@ class CandidatController extends Controller
     /**
      * Met à jour un candidat et ses candidatures.
      */
+    #[Authorize('modifier-donnees')]
     public function update(UpdateCandidatRequest $request, Candidat $candidat)
     {
         $candidat->update($request->safe()->only(['firstname', 'lastname']));
@@ -80,6 +85,7 @@ class CandidatController extends Controller
     /**
      * Supprime un candidat (ses candidatures sont supprimées en cascade).
      */
+    #[Authorize('modifier-donnees')]
     public function destroy(Candidat $candidat)
     {
         $candidat->delete();
