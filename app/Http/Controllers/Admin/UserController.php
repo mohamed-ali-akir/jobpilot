@@ -12,7 +12,7 @@ class UserController extends Controller
 {
     public function index()
     {
-        return view('admin.users.index', ['users' => User::orderBy('name')->get(), 'roles' => Role::cases()]);
+        return view('admin.users.index', ['users' => User::orderBy('name')->paginate(20), 'roles' => Role::cases()]);
     }
 
     public function updateRole(Request $request, User $user)

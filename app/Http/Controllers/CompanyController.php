@@ -16,7 +16,7 @@ class CompanyController extends Controller
      */
     public function index()
     {
-        $companies = Company::withCount('offers')->orderBy('nom')->get();
+        $companies = Company::withCount('offers')->orderBy('nom')->paginate(15);
 
         return view('entreprises.index', compact('companies'));
     }

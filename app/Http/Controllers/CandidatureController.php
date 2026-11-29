@@ -6,6 +6,7 @@ use App\Models\Candidat;
 use App\Models\Offer;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Routing\Attributes\Controllers\Middleware;
 
@@ -18,10 +19,12 @@ class CandidatureController extends Controller
     #[Authorize('candidater')]
     public function index(Request $request)
     {
-        $offers = $request->user()->candidat?->offers()
-            ->with('company')
-            ->orderByPivot('created_at', 'desc')
-            ->get() ?? collect();
+        $candidat = $request->user()->candidat;
+
+        // Pas encore de fiche candidat = aucune candidature : on affiche une page vide
+        $offers = $candidat
+            ? $candidat->offers()->with('company')->orderByPivot('created_at', 'desc')->paginate(15)
+            : new LengthAwarePaginator([], 0, 15);
 
         return view('candidatures.index', compact('offers'));
     }
