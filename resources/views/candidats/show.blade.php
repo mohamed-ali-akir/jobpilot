@@ -10,7 +10,9 @@
             <flux:heading size="xl" level="1">{{ $candidat->full_name }}</flux:heading>
             <flux:text>{{ $candidat->offers->count() }} candidature(s)</flux:text>
         </div>
-        <flux:button icon="pencil-square" :href="route('candidats.edit', $candidat)">Modifier</flux:button>
+        @can('modifier-donnees')
+            <flux:button icon="pencil-square" :href="route('candidats.edit', $candidat)">Modifier</flux:button>
+        @endcan
     </div>
 
     {{-- Relation many-to-many : $candidat->offers --}}

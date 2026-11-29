@@ -81,12 +81,15 @@ test('on ne peut pas retirer une candidature jamais envoyée', function () {
 test('« Mes candidatures » affiche les offres du candidat', function () {
     $this->withoutVite();
     $user = User::factory()->candidat()->create();
-    [$postulee, $autre] = Offer::factory()->count(2)->create();
+    // Deux titres différents : la factory tire le titre au hasard et pouvait donner deux fois le même
+    $postulee = Offer::factory()->create(['name' => 'Développeur web']);
+    $autre = Offer::factory()->create(['name' => 'Agent d\'accueil']);
     $this->actingAs($user)->post(route('candidatures.store', $postulee));
 
     $this->actingAs($user->fresh())->get(route('candidatures.index'))
         ->assertOk()
         ->assertSee($postulee->name)
+        ->assertSee($postulee->company->nom) // la colonne « Entreprise » est bien remplie
         ->assertDontSee($autre->name);
 });
 
@@ -110,4 +113,16 @@ test('supprimer le compte supprime la fiche candidat', function () {
 
     expect(Candidat::count())->toBe(0);
     expect($offer->candidats()->count())->toBe(0);
+});
+
+test('un candidat dont l\'e-mail n\'est pas vérifié ne peut pas postuler', function () {
+    $user = User::factory()->candidat()->unverified()->create();
+    $offer = Offer::factory()->create();
+
+    $this->actingAs($user)->post(route('candidatures.store', $offer))
+        ->assertRedirect(route('verification.notice'));
+    $this->actingAs($user)->get(route('candidatures.index'))
+        ->assertRedirect(route('verification.notice'));
+
+    expect(Candidat::count())->toBe(0);
 });

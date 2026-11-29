@@ -18,6 +18,8 @@ class Company extends Model
 
     /**
      * Une entreprise publie plusieurs offres (relation 1-n).
+     *
+     * @return HasMany<Offer, $this>
      */
     public function offers(): HasMany
     {

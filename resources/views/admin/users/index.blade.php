@@ -29,4 +29,7 @@
             @endforeach
         </flux:table.rows>
     </flux:table>
+
+    {{-- Liens vers les autres pages (rien ne s'affiche s'il n'y a qu'une page) --}}
+    <div class="mt-6">{{ $users->links() }}</div>
 @endsection
