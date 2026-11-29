@@ -15,6 +15,8 @@ use Illuminate\View\View;
 // Connexion obligatoire, SAUF pour consulter les offres (liste et détail)
 #[Middleware('auth', except: ['index', 'show'])]
 #[Middleware('verified', except: ['index', 'show'])]
+// Pas plus de 60 envois de formulaire par minute et par utilisateur
+#[Middleware('throttle:60,1', only: ['store', 'update', 'destroy'])]
 class OfferController extends Controller
 {
     public function index(): View

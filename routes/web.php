@@ -9,6 +9,10 @@ use App\Http\Controllers\OfferController;
 use App\Http\Controllers\ProfilController;
 use Illuminate\Support\Facades\Route;
 
+// throttle:60,1 = 60 requêtes par minute et par utilisateur au maximum (réponse 429 au-delà).
+// Il protège toutes les routes qui écrivent en base : ici pour les entreprises, les candidats
+// et l'administration, et dans OfferController et CandidatureController pour les offres.
+
 // Accueil : on arrive directement sur la liste des offres (visible même par un invité)
 Route::redirect('/', '/offres')->name('home');
 
@@ -34,14 +38,14 @@ Route::middleware(['auth', 'verified'])->group(function () {
 });
 
 // Entreprises et candidats : éditeurs et admins
-Route::middleware(['auth', 'verified', 'role:editeur,admin'])->group(function () {
+Route::middleware(['auth', 'verified', 'role:editeur,admin', 'throttle:60,1'])->group(function () {
     Route::resource('entreprises', CompanyController::class)
         ->parameters(['entreprises' => 'company']);
     Route::resource('candidats', CandidatController::class);
 });
 
 // Espace administration : admin uniquement (middleware role)
-Route::middleware(['auth', 'verified', 'role:admin'])
+Route::middleware(['auth', 'verified', 'role:admin', 'throttle:60,1'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
