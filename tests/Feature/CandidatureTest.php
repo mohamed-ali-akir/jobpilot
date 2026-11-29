@@ -81,7 +81,9 @@ test('on ne peut pas retirer une candidature jamais envoyée', function () {
 test('« Mes candidatures » affiche les offres du candidat', function () {
     $this->withoutVite();
     $user = User::factory()->candidat()->create();
-    [$postulee, $autre] = Offer::factory()->count(2)->create();
+    // Deux titres différents : la factory tire le titre au hasard et pouvait donner deux fois le même
+    $postulee = Offer::factory()->create(['name' => 'Développeur web']);
+    $autre = Offer::factory()->create(['name' => 'Agent d\'accueil']);
     $this->actingAs($user)->post(route('candidatures.store', $postulee));
 
     $this->actingAs($user->fresh())->get(route('candidatures.index'))
