@@ -1,11 +1,20 @@
 <?php
 
+use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CompanyController;
 use Illuminate\Support\Facades\Route;
 
 // Test de l'API : GET /api/ping
 Route::get('/ping', function () {
     return response()->json(['message' => 'pong']);
+});
+
+// Authentification : 5 essais de connexion par minute
+Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/me', [AuthController::class, 'me']);
 });
 
 // Lecture publique
