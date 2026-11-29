@@ -19,8 +19,11 @@ class CompanyRequest extends FormRequest
      */
     public function rules(): array
     {
+        // API : un PATCH ne valide que les champs envoyés ; POST et PUT exigent tous les champs
+        $obligatoire = $this->isMethod('PATCH') ? ['sometimes', 'required'] : ['required'];
+
         return [
-            'nom' => ['required', 'string', 'max:255'],
+            'nom' => [...$obligatoire, 'string', 'max:255'],
         ];
     }
 

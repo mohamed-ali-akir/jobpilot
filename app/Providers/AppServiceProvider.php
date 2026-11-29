@@ -35,6 +35,8 @@ class AppServiceProvider extends ServiceProvider
         // Entreprises et candidats n'ont pas d'auteur : seul l'admin les modifie ou les supprime
         Gate::define('modifier-donnees', fn (User $user) => $user->isAdmin());
         Gate::define('candidater', fn (User $user) => $user->isCandidat());
+        // API : écriture sur les entreprises (et les offres) réservée à l'admin
+        Gate::define('admin', fn (User $user) => $user->isAdmin());
 
         // Erreur explicite si on oublie un with() (problème N+1), sauf en production
         Model::preventLazyLoading(! $this->app->isProduction());
