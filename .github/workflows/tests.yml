@@ -5,6 +5,9 @@ on:
     branches:
       - main
   pull_request:
+  # Lancement à la main depuis l'onglet Actions : aucune exécution
+  # automatique n'a jamais été enregistrée sur ce dépôt.
+  workflow_dispatch:
 
 permissions:
   contents: read
