@@ -72,6 +72,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     // Les offres publiées par l'utilisateur (relation 1-n)
+    /** @return HasMany<Offer, $this> */
     public function offers(): HasMany
     {
         return $this->hasMany(Offer::class);
@@ -105,6 +106,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     // La fiche candidat liée à ce compte (relation 1-1, peut être absente)
+    /** @return HasOne<Candidat, $this> */
     public function candidat(): HasOne
     {
         return $this->hasOne(Candidat::class);

@@ -36,6 +36,8 @@ class Offer extends Model
 
     /**
      * Une offre appartient à une entreprise (inverse du hasMany).
+     *
+     * @return BelongsTo<Company, $this>
      */
     public function company(): BelongsTo
     {
@@ -44,6 +46,8 @@ class Offer extends Model
 
     /**
      * Les candidats ayant postulé à cette offre (relation n-n).
+     *
+     * @return BelongsToMany<Candidat, $this>
      */
     public function candidats(): BelongsToMany
     {
@@ -51,6 +55,7 @@ class Offer extends Model
     }
 
     // L'auteur de l'offre (relation inverse du hasMany)
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

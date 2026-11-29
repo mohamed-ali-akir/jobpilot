@@ -1,9 +1,8 @@
 <?php
 
-
-use App\Http\Controllers\CandidatureController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\CandidatController;
+use App\Http\Controllers\CandidatureController;
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OfferController;
