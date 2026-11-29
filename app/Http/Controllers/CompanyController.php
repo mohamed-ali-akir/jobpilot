@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CompanyRequest;
 use App\Models\Company;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
+use Illuminate\View\View;
 
 // Liste, détail et ajout : éditeurs et admins (middleware role dans routes/web.php).
 // Modification et suppression : admin seulement (Gate modifier-donnees).
@@ -13,7 +15,7 @@ class CompanyController extends Controller
     /**
      * Liste des entreprises.
      */
-    public function index()
+    public function index(): View
     {
         $companies = Company::withCount('offers')->orderBy('nom')->paginate(15);
 
@@ -23,7 +25,7 @@ class CompanyController extends Controller
     /**
      * Formulaire d'ajout.
      */
-    public function create()
+    public function create(): View
     {
         return view('entreprises.create');
     }
@@ -31,7 +33,7 @@ class CompanyController extends Controller
     /**
      * Enregistre une nouvelle entreprise.
      */
-    public function store(CompanyRequest $request)
+    public function store(CompanyRequest $request): RedirectResponse
     {
         Company::create($request->validated());
 
@@ -43,7 +45,7 @@ class CompanyController extends Controller
     /**
      * Détail d'une entreprise avec ses offres.
      */
-    public function show(Company $company)
+    public function show(Company $company): View
     {
         $company->load('offers.company', 'offers.user');
 
@@ -54,7 +56,7 @@ class CompanyController extends Controller
      * Formulaire de modification.
      */
     #[Authorize('modifier-donnees')]
-    public function edit(Company $company)
+    public function edit(Company $company): View
     {
         return view('entreprises.edit', compact('company'));
     }
@@ -63,7 +65,7 @@ class CompanyController extends Controller
      * Met à jour une entreprise.
      */
     #[Authorize('modifier-donnees')]
-    public function update(CompanyRequest $request, Company $company)
+    public function update(CompanyRequest $request, Company $company): RedirectResponse
     {
         $company->update($request->validated());
 
@@ -76,7 +78,7 @@ class CompanyController extends Controller
      * Supprime une entreprise (refusé si elle a encore des offres).
      */
     #[Authorize('modifier-donnees')]
-    public function destroy(Company $company)
+    public function destroy(Company $company): RedirectResponse
     {
         if ($company->offers()->exists()) {
             return redirect()

@@ -5,17 +5,19 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class UserController extends Controller
 {
-    public function index()
+    public function index(): View
     {
         return view('admin.users.index', ['users' => User::orderBy('name')->paginate(20), 'roles' => Role::cases()]);
     }
 
-    public function updateRole(Request $request, User $user)
+    public function updateRole(Request $request, User $user): RedirectResponse
     {
         $request->validate(['role' => ['required', Rule::enum(Role::class)]]);
 

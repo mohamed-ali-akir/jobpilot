@@ -6,13 +6,14 @@ use App\Models\Candidat;
 use App\Models\Company;
 use App\Models\Offer;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
 
 /**
  * Contrôleur invocable (séance 4) : php artisan make:controller DashboardController --invokable
  */
 class DashboardController extends Controller
 {
-    public function __invoke()
+    public function __invoke(): View
     {
         $stats = [
             ['label' => 'Offres', 'count' => Offer::count(), 'route' => 'offres.index', 'icon' => 'briefcase'],
