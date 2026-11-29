@@ -87,6 +87,7 @@ test('« Mes candidatures » affiche les offres du candidat', function () {
     $this->actingAs($user->fresh())->get(route('candidatures.index'))
         ->assertOk()
         ->assertSee($postulee->name)
+        ->assertSee($postulee->company->nom) // la colonne « Entreprise » est bien remplie
         ->assertDontSee($autre->name);
 });
 

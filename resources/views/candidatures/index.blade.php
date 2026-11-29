@@ -19,7 +19,7 @@
                     <flux:table.cell>
                         <a href="{{ route('offres.show', $offer) }}" class="font-medium hover:underline">{{ $offer->name }}</a>
                     </flux:table.cell>
-                    <flux:table.cell>{{ $offer->company->name }}</flux:table.cell>
+                    <flux:table.cell>{{ $offer->company->nom }}</flux:table.cell>
                     <flux:table.cell>{{ $offer->pivot->created_at->format('d/m/Y') }}</flux:table.cell>
                     <flux:table.cell align="end">
                         <form action="{{ route('candidatures.destroy', $offer) }}" method="POST"
