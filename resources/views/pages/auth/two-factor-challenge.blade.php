@@ -53,7 +53,7 @@
                                 x-model="code"
                                 length="6"
                                 name="code"
-                                label="OTP Code"
+                                label="Code à 6 chiffres"
                                 label:sr-only
                                 class="mx-auto"
                              />

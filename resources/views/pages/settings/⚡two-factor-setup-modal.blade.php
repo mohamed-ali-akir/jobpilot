@@ -194,7 +194,7 @@ new class extends Component {
                             name="code"
                             wire:model="code"
                             length="6"
-                            label="OTP Code"
+                            label="Code à 6 chiffres"
                             label:sr-only
                             class="mx-auto"
                         />
