@@ -87,6 +87,8 @@ Un admin ne peut pas changer son propre rôle. À part la page de profil et ses 
 npm run build       # une fois : les tests de pages ont besoin des fichiers compilés par Vite
 php artisan test    # les tests Pest
 composer test       # Pint, puis PHPStan, puis les tests (c'est ce que lance la CI)
+composer audit      # failles connues des dépendances PHP (la CI le lance aussi)
+npm audit           # pareil pour les dépendances npm (la CI échoue à partir du niveau « high »)
 ```
 
 Les tests utilisent une base SQLite en mémoire. Ils couvrent :
