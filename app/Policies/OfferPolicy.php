@@ -8,17 +8,8 @@ use App\Models\User;
 
 class OfferPolicy
 {
-    // Voir la liste : tout le monde, même un invité
-    public function viewAny(?User $user): bool
-    {
-        return true;
-    }
-
-    // Voir le détail d'une offre : tout le monde
-    public function view(?User $user, Offer $offer): bool
-    {
-        return true;
-    }
+    // La liste et le détail des offres sont publics (même pour un invité) :
+    // leurs routes ne demandent aucune autorisation, donc pas de viewAny() ni de view().
 
     // Créer : éditeur ou admin
     public function create(User $user): bool

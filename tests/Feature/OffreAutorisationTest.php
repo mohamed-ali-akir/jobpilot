@@ -13,21 +13,10 @@
 */
 
 use App\Enums\Role;
-use App\Models\Company;
 use App\Models\Offer;
 use App\Models\User;
 
-function donneesOffre(): array
-{
-    return [
-        'name' => 'Développeur Laravel',
-        'company_id' => Company::factory()->create()->id,
-        'type_contrat' => 'CDI',
-        'date_debut' => '2026-12-01',
-        'salaire' => 2500,
-        'address' => 'Dijon',
-    ];
-}
+// donneesOffre() est dans tests/Pest.php
 
 // ---------- Invité ----------
 
