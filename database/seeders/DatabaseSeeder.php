@@ -22,7 +22,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'admin@jobpilot.test',
         ]);
 
-        $editeur = User::factory()->editeur()->create([
+        User::factory()->editeur()->create([
             'name' => 'Eddy Éditeur',
             'email' => 'editeur@jobpilot.test',
         ]);
@@ -43,9 +43,6 @@ class DatabaseSeeder extends Seeder
             OfferSeeder::class,
             CandidatSeeder::class,
         ]);
-
-        // Les offres qui n'ont pas d'auteur sont attribuées à l'éditeur principal
-        Offer::whereNull('user_id')->update(['user_id' => $editeur->id]);
 
         // Compte candidat : sa fiche candidat (relation 1-1) et 2 candidatures
         $candidat = User::factory()->candidat()->create([

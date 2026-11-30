@@ -2,7 +2,6 @@
 
 // Les routes qui écrivent en base sont limitées à 60 requêtes par minute et par utilisateur.
 
-use App\Models\Company;
 use App\Models\Offer;
 use App\Models\User;
 
@@ -18,14 +17,7 @@ test('un admin ne peut pas changer des rôles plus de 60 fois par minute', funct
 });
 
 test('un éditeur ne peut pas publier plus de 60 offres par minute', function () {
-    $donnees = [
-        'name' => 'Développeur Laravel',
-        'company_id' => Company::factory()->create()->id,
-        'type_contrat' => 'CDI',
-        'date_debut' => '2026-12-01',
-        'salaire' => 2500,
-        'address' => 'Dijon',
-    ];
+    $donnees = donneesOffre();
     $this->actingAs(User::factory()->editeur()->create());
 
     for ($i = 0; $i < 60; $i++) {

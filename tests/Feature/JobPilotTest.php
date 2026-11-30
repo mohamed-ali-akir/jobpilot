@@ -36,14 +36,7 @@ test('toutes les pages s\'affichent', function () {
 
 test('CRUD complet d\'une offre avec messages flash', function () {
     $company = Company::factory()->create();
-    $data = [
-        'name' => 'Développeur Laravel',
-        'company_id' => $company->id,
-        'type_contrat' => 'CDI',
-        'date_debut' => '2026-11-02',
-        'salaire' => 2500,
-        'address' => 'Lyon',
-    ];
+    $data = donneesOffre(['company_id' => $company->id]);
 
     // Create
     $this->post(route('offres.store'), $data)

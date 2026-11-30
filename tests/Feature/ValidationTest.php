@@ -3,7 +3,6 @@
 // Règles de validation ajoutées après l'audit et page de détail d'une offre.
 
 use App\Models\Candidat;
-use App\Models\Company;
 use App\Models\Offer;
 use App\Models\User;
 
@@ -12,14 +11,8 @@ beforeEach(function () {
 });
 
 test('un salaire trop grand est refusé', function () {
-    $this->actingAs($this->admin)->post(route('offres.store'), [
-        'name' => 'Développeur Laravel',
-        'company_id' => Company::factory()->create()->id,
-        'type_contrat' => 'CDI',
-        'date_debut' => '2026-12-01',
-        'salaire' => 99999999999,
-        'address' => 'Dijon',
-    ])->assertSessionHasErrors(['salaire' => 'Le salaire mensuel ne peut pas dépasser 100 000 €.']);
+    $this->actingAs($this->admin)->post(route('offres.store'), donneesOffre(['salaire' => 99999999999]))
+        ->assertSessionHasErrors(['salaire' => 'Le salaire mensuel ne peut pas dépasser 100 000 €.']);
 
     expect(Offer::count())->toBe(0);
 });
