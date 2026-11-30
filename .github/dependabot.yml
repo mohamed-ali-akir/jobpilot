@@ -10,3 +10,27 @@ updates:
       github-actions:
         patterns:
           - "*"
+
+  # Paquets PHP (composer.lock) : une seule PR par mois pour toutes les mises à jour.
+  - package-ecosystem: "composer"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 5
+    groups:
+      composer:
+        patterns:
+          - "*"
+
+  # Paquets JavaScript (package-lock.json) : une seule PR par mois aussi.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 5
+    groups:
+      npm:
+        patterns:
+          - "*"
