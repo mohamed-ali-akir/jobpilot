@@ -6,6 +6,7 @@ use App\Models\Candidat;
 use App\Models\Company;
 use App\Models\Offer;
 use App\Models\User;
+use Illuminate\Support\Facades\Schema;
 
 test('la liste des offres affiche 10 offres par page', function () {
     Offer::factory()->count(12)->create();
@@ -67,3 +68,14 @@ test('la liste des utilisateurs affiche 20 comptes par page', function () {
     expect($page1->viewData('users'))->toHaveCount(20);
     expect($page1->viewData('users')->total())->toBe(22);
 });
+
+test('les colonnes qui trient les listes ont un index', function (string $table, string $colonne) {
+    $colonnesIndexees = collect(Schema::getIndexes($table))->pluck('columns');
+
+    expect($colonnesIndexees)->toContain([$colonne]);
+})->with([
+    'offres récentes' => ['offers', 'created_at'],
+    'entreprises' => ['companies', 'nom'],
+    'candidats' => ['candidats', 'lastname'],
+    'comptes' => ['users', 'name'],
+]);
