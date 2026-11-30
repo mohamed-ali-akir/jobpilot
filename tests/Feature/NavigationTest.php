@@ -24,3 +24,14 @@ test('le logo ramène un invité à l\'accueil, pas au tableau de bord', functio
         ->assertSee('href="'.route('home').'"', false)
         ->assertDontSee(route('dashboard'));
 });
+
+test('le menu du compte est le même sur ordinateur et sur mobile', function () {
+    $user = User::factory()->create();
+
+    // Un seul composant (user-menu-items) sert aux deux menus : chacun a ses réglages et sa déconnexion
+    $page = $this->actingAs($user)->get(route('dashboard'))->assertOk()->getContent();
+
+    expect(substr_count($page, 'data-test="logout-button"'))->toBe(2)
+        ->and(substr_count($page, route('profile.edit')))->toBeGreaterThanOrEqual(2)
+        ->and(substr_count($page, e($user->email)))->toBeGreaterThanOrEqual(2);
+});
