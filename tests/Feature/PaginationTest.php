@@ -57,7 +57,8 @@ test('« Mes candidatures » s\'affiche pour un candidat qui n\'a pas encore de 
     $this->actingAs(User::factory()->candidat()->create())
         ->get(route('candidatures.index'))
         ->assertOk()
-        ->assertSee('encore postulé à aucune offre');
+        // false : le texte est écrit tel quel dans la vue, l'apostrophe n'y est pas échappée
+        ->assertSee("Vous n'avez encore postulé à aucune offre.", false);
 });
 
 test('la liste des utilisateurs affiche 20 comptes par page', function () {
@@ -75,6 +76,7 @@ test('les colonnes qui trient les listes ont un index', function (string $table,
     expect($colonnesIndexees)->toContain([$colonne]);
 })->with([
     'offres récentes' => ['offers', 'created_at'],
+    'offres par nom' => ['offers', 'name'],
     'entreprises' => ['companies', 'nom'],
     'candidats' => ['candidats', 'lastname'],
     'comptes' => ['users', 'name'],
