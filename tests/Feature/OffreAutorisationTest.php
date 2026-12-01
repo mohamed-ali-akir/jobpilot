@@ -189,7 +189,9 @@ test('un admin change le rôle d\'un utilisateur', function () {
     $visiteur = User::factory()->create();
 
     $this->actingAs(User::factory()->admin()->create());
-    $this->get(route('admin.users.index'))->assertOk()->assertSee($visiteur->email);
+    $this->get(route('admin.users.index'))->assertOk()->assertSee($visiteur->email)
+        // Chaque liste de rôles a un nom pour un lecteur d'écran
+        ->assertSee('aria-label="Rôle de '.e($visiteur->name).'"', false);
     $this->patch(route('admin.users.role', $visiteur), ['role' => 'editeur'])
         ->assertSessionHas('success');
 
