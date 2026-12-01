@@ -36,7 +36,7 @@
             @endif
         @endcan
 
-        @can('gerer-donnees')
+        @if ($voitCandidats)
             <flux:heading size="lg" class="mb-3 mt-8">Candidats ({{ $offer->candidats->count() }})</flux:heading>
 
             @forelse ($offer->candidats as $candidat)
@@ -47,6 +47,6 @@
             @empty
                 <flux:text>Aucun candidat n'a encore postulé.</flux:text>
             @endforelse
-        @endcan
+        @endif
     </div>
 @endsection
