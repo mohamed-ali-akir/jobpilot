@@ -7,6 +7,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -32,6 +33,11 @@ new #[Title('Réglages du profil')] class extends Component {
     public function updateProfileInformation(): void
     {
         $user = Auth::user();
+
+        // E-mail en minuscules, comme Fortify à l'inscription et à la connexion (lowercase_usernames) :
+        // sinon « Alice@exemple.fr » ne permettrait plus de se connecter, et l'unicité laisserait
+        // passer un doublon qui ne diffère que par les majuscules (SQLite compare en tenant compte de la casse)
+        $this->email = Str::lower($this->email);
 
         $validated = $this->validate($this->profileRules($user->id));
 

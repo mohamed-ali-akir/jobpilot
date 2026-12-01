@@ -52,10 +52,12 @@ class CandidatureController extends Controller
         return back()->with('success', 'Candidature retirée.');
     }
 
-    // Fiche candidat du compte, créée au premier "Postuler"
+    // Fiche candidat du compte, créée au premier "Postuler".
+    // Prénom = premier mot du nom, nom de famille = le reste ; un nom d'un seul mot sert aux deux (le nom est obligatoire).
     private function ficheCandidat(User $user): Candidat
     {
-        $morceaux = explode(' ', trim($user->name), 2);
+        // \s+ et pas ' ' : avec deux espaces, le nom de famille commençait par une espace
+        $morceaux = preg_split('/\s+/u', trim($user->name), 2) ?: [$user->name];
 
         return $user->candidat()->firstOrCreate([], [
             'firstname' => $morceaux[0],

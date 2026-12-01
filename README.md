@@ -140,14 +140,14 @@ php artisan route:list --except-vendor   # toutes les routes de l'application
 - Le rôle n'est pas modifiable par un formulaire d'inscription ou de profil : seul l'admin le change.
 - Les formulaires sont validés côté serveur (FormRequest) ; les contrôleurs n'utilisent que les données validées.
 - Les routes qui écrivent en base sont limitées à 60 requêtes par minute et par utilisateur.
-- Les listes sont paginées et les relations chargées d'avance (`Model::preventLazyLoading` signale tout oubli hors production).
+- Les pages de liste (offres, mes offres, entreprises, candidats, mes candidatures, comptes) sont paginées et les relations chargées d'avance (`Model::preventLazyLoading` signale tout oubli hors production).
 
 ## Limites connues
 
 - Pas de recherche ni de filtre sur les offres.
 - Les entreprises et les candidats n'ont pas d'auteur : un éditeur peut en ajouter, mais seul l'admin corrige ou supprime.
 - Une fiche candidat se résume à un prénom et un nom : pas de CV ni de message de motivation.
-- Les listes à l'intérieur d'une fiche (offres d'une entreprise, candidats d'une offre) ne sont pas paginées.
+- Les listes à l'intérieur d'une fiche (offres d'une entreprise ou d'un candidat, candidats d'une offre) ne sont pas paginées, pas plus que les listes de choix des formulaires (toutes les entreprises pour une offre, toutes les offres pour un candidat).
 - La limite de débit ne couvre pas les formulaires Livewire des réglages du compte.
 - Aucun e-mail n'est réellement envoyé avec la configuration fournie (`MAIL_MAILER=log`).
 - Pas de démo en ligne : le projet tourne en local, avec SQLite.

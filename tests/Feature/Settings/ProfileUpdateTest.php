@@ -28,6 +28,32 @@ test('profile information can be updated', function () {
     expect($user->email_verified_at)->toBeNull();
 });
 
+test('l\'e-mail du profil est enregistré en minuscules, comme à l\'inscription', function () {
+    User::factory()->create(['email' => 'pris@example.com']);
+    $user = User::factory()->create(['password' => 'password']);
+    $this->actingAs($user);
+
+    // Un doublon qui ne diffère que par les majuscules est refusé
+    Livewire::test('pages::settings.profile')
+        ->set('name', $user->name)
+        ->set('email', 'Pris@Example.com')
+        ->call('updateProfileInformation')
+        ->assertHasErrors(['email' => 'unique']);
+
+    Livewire::test('pages::settings.profile')
+        ->set('name', $user->name)
+        ->set('email', 'Nouvelle.Adresse@Example.com')
+        ->call('updateProfileInformation')
+        ->assertHasNoErrors();
+
+    expect($user->refresh()->email)->toBe('nouvelle.adresse@example.com');
+
+    // Fortify met l'identifiant en minuscules à la connexion : le compte doit rester joignable
+    auth()->logout();
+    $this->post(route('login.store'), ['email' => 'Nouvelle.Adresse@Example.com', 'password' => 'password']);
+    $this->assertAuthenticatedAs($user);
+});
+
 test('email verification status is unchanged when email address is unchanged', function () {
     $user = User::factory()->create();
 

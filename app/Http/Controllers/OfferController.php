@@ -59,16 +59,20 @@ class OfferController extends Controller
     {
         $offer->load('company', 'user');
 
-        // La liste des candidats n'est chargée que pour ceux qui ont le droit de la voir
-        if (Gate::allows('gerer-donnees')) {
+        // La liste des candidats n'est chargée que pour ceux qui ont le droit de la voir :
+        // éditeur ou admin, avec un e-mail vérifié comme pour la liste des candidats elle-même
+        // (cette page est publique, donc la route ne passe pas par le middleware verified)
+        $voitCandidats = $request->user()?->hasVerifiedEmail() === true && Gate::allows('gerer-donnees');
+
+        if ($voitCandidats) {
             $offer->load('candidats');
         }
 
         // Candidature de l'utilisateur connecté à cette offre (null s'il n'a pas postulé) :
-        // la vue y lit la date, sans faire de requête elle-même
+        // la vue y choisit entre Postuler et Retirer et y lit la date, sans refaire la recherche
         $maCandidature = $request->user()?->candidat?->offers()->whereKey($offer->id)->first();
 
-        return view('offres.show', compact('offer', 'maCandidature'));
+        return view('offres.show', compact('offer', 'maCandidature', 'voitCandidats'));
     }
 
     #[Authorize('update', 'offer')] // 'offer' = nom du paramètre dans l'URL
