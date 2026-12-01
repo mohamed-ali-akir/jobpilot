@@ -7,7 +7,7 @@
         <flux:sidebar sticky collapsible="mobile" class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:sidebar.header>
                 {{-- Le logo ramène à l'accueil (les offres), visible même par un invité --}}
-                <x-app-logo :sidebar="true" href="{{ route('home') }}" />
+                <x-app-logo href="{{ route('home') }}" />
                 <flux:sidebar.collapse class="lg:hidden" />
             </flux:sidebar.header>
 

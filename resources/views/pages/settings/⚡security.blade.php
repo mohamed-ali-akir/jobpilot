@@ -245,7 +245,7 @@ new #[Title('Réglages de sécurité')] class extends Component {
                                 </flux:button>
                             </div>
 
-                            <livewire:pages::settings.two-factor.recovery-codes :$requiresConfirmation />
+                            <livewire:pages::settings.two-factor.recovery-codes />
                         </div>
                     @else
                         <div class="space-y-4">
