@@ -32,7 +32,7 @@
                 </flux:table.row>
             @empty
                 <flux:table.row>
-                    <flux:table.cell colspan="4">Tu n'as encore postulé à aucune offre.</flux:table.cell>
+                    <flux:table.cell colspan="4">Vous n'avez encore postulé à aucune offre.</flux:table.cell>
                 </flux:table.row>
             @endforelse
         </flux:table.rows>
