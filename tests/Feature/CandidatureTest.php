@@ -12,6 +12,7 @@
 use App\Models\Candidat;
 use App\Models\Offer;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 test('un invité est renvoyé vers la connexion', function () {
     $offer = Offer::factory()->create();
@@ -102,6 +103,28 @@ test('le bouton Postuler ne s\'affiche que pour un candidat', function () {
 
     $this->actingAs(User::factory()->editeur()->create())
         ->get(route('offres.show', $offer))->assertDontSee('Postuler');
+});
+
+test('la page d\'une offre cherche la candidature une seule fois', function () {
+    $this->withoutVite();
+    $user = User::factory()->candidat()->create();
+    $offer = Offer::factory()->create();
+    $this->actingAs($user)->post(route('candidatures.store', $offer));
+
+    // Le contrôleur, puis @can('apply') et @can('withdraw') dans la vue, refaisaient chacun la recherche
+    $recherches = 0;
+    DB::listen(function ($requete) use (&$recherches) {
+        if (str_contains($requete->sql, 'candidat_offer')) {
+            $recherches++;
+        }
+    });
+
+    $this->actingAs($user->fresh())->get(route('offres.show', $offer))
+        ->assertOk()
+        ->assertSee('Retirer ma candidature')
+        ->assertDontSee('Postuler');
+
+    expect($recherches)->toBe(1);
 });
 
 test('supprimer le compte supprime la fiche candidat', function () {

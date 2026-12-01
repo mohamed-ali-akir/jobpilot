@@ -14,27 +14,27 @@
                 <flux:button size="sm" icon="building-office" :href="route('entreprises.show', $offer->company)">Voir l'entreprise</flux:button>
             @endcan
         </x-offre-card>
-        {{-- Candidat : postuler ou retirer sa candidature --}}
-        @can('apply', $offer)
-            <form action="{{ route('candidatures.store', $offer) }}" method="POST" class="mt-6">
-                @csrf
-                <flux:button variant="primary" icon="paper-airplane" type="submit">Postuler</flux:button>
-            </form>
-        @endcan
-
-        @can('withdraw', $offer)
-            <div class="mt-6 flex flex-wrap items-center gap-4">
-                {{-- $maCandidature est préparée par OfferController@show : pas de requête dans la vue --}}
-                <flux:text>Vous avez postulé le {{ $maCandidature->pivot->created_at->format('d/m/Y') }}.</flux:text>
-                <form action="{{ route('candidatures.destroy', $offer) }}" method="POST"
-                      onsubmit="return confirm('Retirer cette candidature ?')">
+        {{-- Candidat : postuler ou retirer sa candidature.
+             $maCandidature est préparée par OfferController@show : la vue ne refait pas la recherche
+             (mêmes règles que les Policies apply et withdraw, qui protègent les routes). --}}
+        @can('candidater')
+            @if ($maCandidature === null)
+                <form action="{{ route('candidatures.store', $offer) }}" method="POST" class="mt-6">
                     @csrf
-                    @method('DELETE')
-                    <flux:button size="sm" variant="danger" icon="x-mark" type="submit">Retirer ma candidature</flux:button>
+                    <flux:button variant="primary" icon="paper-airplane" type="submit">Postuler</flux:button>
                 </form>
-            </div>
+            @else
+                <div class="mt-6 flex flex-wrap items-center gap-4">
+                    <flux:text>Vous avez postulé le {{ $maCandidature->pivot->created_at->format('d/m/Y') }}.</flux:text>
+                    <form action="{{ route('candidatures.destroy', $offer) }}" method="POST"
+                          onsubmit="return confirm('Retirer cette candidature ?')">
+                        @csrf
+                        @method('DELETE')
+                        <flux:button size="sm" variant="danger" icon="x-mark" type="submit">Retirer ma candidature</flux:button>
+                    </form>
+                </div>
+            @endif
         @endcan
-
 
         @can('gerer-donnees')
             <flux:heading size="lg" class="mb-3 mt-8">Candidats ({{ $offer->candidats->count() }})</flux:heading>

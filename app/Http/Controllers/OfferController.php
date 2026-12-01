@@ -65,7 +65,7 @@ class OfferController extends Controller
         }
 
         // Candidature de l'utilisateur connecté à cette offre (null s'il n'a pas postulé) :
-        // la vue y lit la date, sans faire de requête elle-même
+        // la vue y choisit entre Postuler et Retirer et y lit la date, sans refaire la recherche
         $maCandidature = $request->user()?->candidat?->offers()->whereKey($offer->id)->first();
 
         return view('offres.show', compact('offer', 'maCandidature'));
