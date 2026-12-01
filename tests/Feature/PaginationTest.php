@@ -79,3 +79,14 @@ test('les colonnes qui trient les listes ont un index', function (string $table,
     'candidats' => ['candidats', 'lastname'],
     'comptes' => ['users', 'name'],
 ]);
+
+test('les clés étrangères qui filtrent les listes ont un index', function (string $table, array $colonnes) {
+    // SQLite n'indexe pas une clé étrangère tout seul
+    $colonnesIndexees = collect(Schema::getIndexes($table))->pluck('columns');
+
+    expect($colonnesIndexees)->toContain($colonnes);
+})->with([
+    'offres d\'une entreprise' => ['offers', ['company_id']],
+    'mes offres, les plus récentes d\'abord' => ['offers', ['user_id', 'created_at']],
+    'candidats d\'une offre' => ['candidat_offer', ['offer_id']],
+]);
