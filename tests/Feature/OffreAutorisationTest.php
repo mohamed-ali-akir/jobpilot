@@ -13,6 +13,7 @@
 */
 
 use App\Enums\Role;
+use App\Models\Candidat;
 use App\Models\Offer;
 use App\Models\User;
 
@@ -321,4 +322,22 @@ test('un compte non vérifié voit quand même les offres et son profil', functi
     $this->get(route('offres.index'))->assertOk();
     $this->get(route('offres.show', $offer))->assertOk();
     $this->get(route('profil'))->assertOk();
+});
+
+test('un admin non vérifié ne voit pas les candidats d\'une offre', function () {
+    $this->withoutVite();
+    $offer = Offer::factory()->create();
+    $offer->candidats()->attach(Candidat::factory()->create(['firstname' => 'Inès', 'lastname' => 'Garnier']));
+
+    // La page de l'offre est publique : seule la liste des candidats demande un e-mail vérifié
+    $this->actingAs(User::factory()->admin()->unverified()->create())
+        ->get(route('offres.show', $offer))
+        ->assertOk()
+        ->assertDontSee('Candidats (')
+        ->assertDontSee('Garnier');
+
+    $this->actingAs(User::factory()->admin()->create())
+        ->get(route('offres.show', $offer))
+        ->assertSee('Candidats (1)')
+        ->assertSee('Garnier');
 });
