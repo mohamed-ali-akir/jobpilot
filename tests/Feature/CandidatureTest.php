@@ -51,6 +51,16 @@ test('un candidat postule : sa fiche est créée depuis son nom', function () {
     expect($candidat->offers->pluck('id')->all())->toBe([$offer->id]);
 });
 
+test('plusieurs espaces dans le nom ne passent pas dans la fiche', function () {
+    $user = User::factory()->candidat()->create(['name' => 'Lina   de la Tour']);
+
+    $this->actingAs($user)->post(route('candidatures.store', Offer::factory()->create()));
+
+    $candidat = $user->fresh()->candidat;
+    expect($candidat->firstname)->toBe('Lina');
+    expect($candidat->lastname)->toBe('de la Tour');
+});
+
 test('un candidat ne peut pas postuler deux fois à la même offre', function () {
     $user = User::factory()->candidat()->create();
     $offer = Offer::factory()->create();
