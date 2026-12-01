@@ -66,7 +66,7 @@
                     <flux:text size="sm">Mon rôle</flux:text>
                     <flux:badge size="sm">{{ auth()->user()->role->label() }}</flux:badge>
                 </div>
-                <x-desktop-user-menu class="hidden lg:block" :name="auth()->user()->name" />
+                <x-desktop-user-menu class="hidden lg:block" />
             @endauth
 
             @guest
