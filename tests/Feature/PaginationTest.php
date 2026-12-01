@@ -57,7 +57,8 @@ test('« Mes candidatures » s\'affiche pour un candidat qui n\'a pas encore de 
     $this->actingAs(User::factory()->candidat()->create())
         ->get(route('candidatures.index'))
         ->assertOk()
-        ->assertSee('encore postulé à aucune offre');
+        // false : le texte est écrit tel quel dans la vue, l'apostrophe n'y est pas échappée
+        ->assertSee("Vous n'avez encore postulé à aucune offre.", false);
 });
 
 test('la liste des utilisateurs affiche 20 comptes par page', function () {
