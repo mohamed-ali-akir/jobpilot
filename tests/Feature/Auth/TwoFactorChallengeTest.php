@@ -25,4 +25,7 @@ test('two factor challenge can be rendered', function () {
         'email' => $user->email,
         'password' => 'password',
     ])->assertRedirect(route('two-factor.login'));
+
+    // La page du code doit vraiment s'afficher, pas seulement la redirection vers elle
+    $this->get(route('two-factor.login'))->assertOk();
 });
