@@ -17,7 +17,7 @@
                         <form method="POST" action="{{ route('admin.users.role', $user) }}">
                             @csrf
                             @method('PATCH')
-                            <select name="role" onchange="this.form.submit()" class="rounded border px-2 py-1 dark:bg-zinc-800"
+                            <select name="role" aria-label="Rôle de {{ $user->name }}" onchange="this.form.submit()" class="rounded border px-2 py-1 dark:bg-zinc-800"
                                     @disabled($user->is(auth()->user()))>
                                 @foreach ($roles as $role)
                                     <option value="{{ $role->value }}" @selected($user->role === $role)>{{ $role->label() }}</option>
