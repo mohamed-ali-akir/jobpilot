@@ -14,6 +14,9 @@ export default defineConfig({
             fonts: [
                 bunny('Instrument Sans', {
                     weights: [400, 500, 600],
+                    // Les polices de secours « optimisées » demandent le paquet facultatif
+                    // fontaine : sans lui, chaque build affichait un avertissement.
+                    optimizedFallbacks: false,
                 }),
             ],
         }),
