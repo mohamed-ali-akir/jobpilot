@@ -35,3 +35,10 @@ test('le menu du compte est le même sur ordinateur et sur mobile', function () 
         ->and(substr_count($page, route('profile.edit')))->toBeGreaterThanOrEqual(2)
         ->and(substr_count($page, e($user->email)))->toBeGreaterThanOrEqual(2);
 });
+
+test('le menu du compte de la barre latérale garde ses classes', function () {
+    // class="hidden lg:block" était ignorée : le composant ne transmettait pas ses attributs
+    $page = $this->actingAs(User::factory()->create())->get(route('dashboard'))->assertOk()->getContent();
+
+    expect($page)->toMatch('/<ui-dropdown[^>]*class="hidden lg:block"[^>]*>\s*<[^>]*data-test="sidebar-menu-button"/');
+});

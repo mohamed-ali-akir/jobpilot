@@ -12,6 +12,7 @@
 use App\Models\Candidat;
 use App\Models\Offer;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 test('un invité est renvoyé vers la connexion', function () {
     $offer = Offer::factory()->create();
@@ -48,6 +49,16 @@ test('un candidat postule : sa fiche est créée depuis son nom', function () {
     expect($candidat->firstname)->toBe('Lina');
     expect($candidat->lastname)->toBe('Martin');
     expect($candidat->offers->pluck('id')->all())->toBe([$offer->id]);
+});
+
+test('plusieurs espaces dans le nom ne passent pas dans la fiche', function () {
+    $user = User::factory()->candidat()->create(['name' => 'Lina   de la Tour']);
+
+    $this->actingAs($user)->post(route('candidatures.store', Offer::factory()->create()));
+
+    $candidat = $user->fresh()->candidat;
+    expect($candidat->firstname)->toBe('Lina');
+    expect($candidat->lastname)->toBe('de la Tour');
 });
 
 test('un candidat ne peut pas postuler deux fois à la même offre', function () {
@@ -102,6 +113,28 @@ test('le bouton Postuler ne s\'affiche que pour un candidat', function () {
 
     $this->actingAs(User::factory()->editeur()->create())
         ->get(route('offres.show', $offer))->assertDontSee('Postuler');
+});
+
+test('la page d\'une offre cherche la candidature une seule fois', function () {
+    $this->withoutVite();
+    $user = User::factory()->candidat()->create();
+    $offer = Offer::factory()->create();
+    $this->actingAs($user)->post(route('candidatures.store', $offer));
+
+    // Le contrôleur, puis @can('apply') et @can('withdraw') dans la vue, refaisaient chacun la recherche
+    $recherches = 0;
+    DB::listen(function ($requete) use (&$recherches) {
+        if (str_contains($requete->sql, 'candidat_offer')) {
+            $recherches++;
+        }
+    });
+
+    $this->actingAs($user->fresh())->get(route('offres.show', $offer))
+        ->assertOk()
+        ->assertSee('Retirer ma candidature')
+        ->assertDontSee('Postuler');
+
+    expect($recherches)->toBe(1);
 });
 
 test('supprimer le compte supprime la fiche candidat', function () {
