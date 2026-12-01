@@ -75,6 +75,7 @@ test('les colonnes qui trient les listes ont un index', function (string $table,
     expect($colonnesIndexees)->toContain([$colonne]);
 })->with([
     'offres récentes' => ['offers', 'created_at'],
+    'offres par nom' => ['offers', 'name'],
     'entreprises' => ['companies', 'nom'],
     'candidats' => ['candidats', 'lastname'],
     'comptes' => ['users', 'name'],
