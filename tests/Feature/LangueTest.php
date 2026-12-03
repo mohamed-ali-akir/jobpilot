@@ -34,6 +34,14 @@ test('un mauvais mot de passe donne un message en français', function () {
         ->assertSessionHasErrors(['email' => 'Ces identifiants ne correspondent à aucun compte.']);
 });
 
+test('les pages d\'erreur de Laravel sont en français', function () {
+    // Seule la page 403 est propre au projet : les autres viennent du framework (__('Not Found')…)
+    $this->get('/page-qui-n-existe-pas')
+        ->assertNotFound()
+        ->assertSee('Page introuvable')
+        ->assertDontSee('Not Found');
+});
+
 test('les erreurs des clés d\'accès sont en français', function () {
     // Le texte est posé en JavaScript (@js) : on cherche sa forme échappée.
     $erreur = Js::from('La clé d\'accès n\'a pas pu être utilisée. Réessayez.')->toHtml();
