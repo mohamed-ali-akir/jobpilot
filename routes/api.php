@@ -18,4 +18,12 @@ Route::name('api.')->group(function () {
     Route::apiResource('offres', OfferController::class)
         ->only(['index', 'show'])
         ->parameters(['offres' => 'offer']);
+
+    // Écriture : jeton obligatoire (les droits sont vérifiés dans les contrôleurs)
+    Route::middleware('auth:sanctum')->group(function () {
+        // Étape 4 : créer, modifier, supprimer une offre
+        Route::apiResource('offres', OfferController::class)
+            ->except(['index', 'show'])
+            ->parameters(['offres' => 'offer']);
+    });
 });

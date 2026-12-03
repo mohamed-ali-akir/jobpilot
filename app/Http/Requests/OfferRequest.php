@@ -20,14 +20,20 @@ class OfferRequest extends FormRequest
      */
     public function rules(): array
     {
+                
+        // PATCH (API) = mise à jour partielle : on ne vérifie que les champs envoyés.
+        // Le site utilise POST et PUT : pour lui, rien ne change, tout reste obligatoire.
+        $obligatoire = $this->isMethod('patch') ? ['sometimes', 'required'] : ['required'];
+
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'company_id' => ['required', 'exists:companies,id'],
-            'type_contrat' => ['required', Rule::in(Offer::TYPES_CONTRAT)],
-            'date_debut' => ['required', 'date'],
-            'salaire' => ['required', 'integer', 'min:0'],
-            'address' => ['required', 'string', 'max:255'],
+            'name' => [...$obligatoire, 'string', 'max:255'],
+            'company_id' => [...$obligatoire, 'exists:companies,id'],
+            'type_contrat' => [...$obligatoire, Rule::in(Offer::TYPES_CONTRAT)],
+            'date_debut' => [...$obligatoire, 'date'],
+            'salaire' => [...$obligatoire, 'integer', 'min:0'],
+            'address' => [...$obligatoire, 'string', 'max:255'],
         ];
+        
     }
 
     /**

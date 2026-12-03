@@ -1,86 +1,51 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Controller;
 use App\Http\Requests\OfferRequest;
-use App\Models\Company;
 use App\Models\Offer;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
-use Illuminate\Routing\Attributes\Controllers\Middleware;
-use Illuminate\View\View;
 
-// Connexion obligatoire, SAUF pour consulter les offres (liste et détail)
-#[Middleware('auth', except: ['index', 'show'])]
-#[Middleware('verified', except: ['index', 'show'])]
 class OfferController extends Controller
 {
-    public function index(): View
+    // GET /api/offres : toutes les offres, avec leur entreprise
+    public function index()
     {
-        $offers = Offer::with('company', 'user')->withCount('candidats')->latest()->get();
-
-        return view('offres.index', ['offers' => $offers, 'titre' => 'Offres d\'emploi']);
+        return Offer::with('company')->latest()->get();
     }
 
-    // « Mes offres » : seulement celles de l'utilisateur connecté
+    // GET /api/offres/{offer} : une offre, avec son entreprise
+    public function show(Offer $offer)
+    {
+        return $offer->load('company');
+    }
+
+    // POST /api/offres : éditeur ou admin (OfferPolicy::create)
     #[Authorize('create', Offer::class)]
-    public function mine(Request $request): View
+    public function store(OfferRequest $request)
     {
-        $offers = $request->user()->offers()
-            ->with('company', 'user')->withCount('candidats')->latest()->get();
+        // L'auteur = le propriétaire du jeton, jamais une valeur envoyée
+        $offer = $request->user()->offers()->create($request->validated());
 
-        return view('offres.index', ['offers' => $offers, 'titre' => 'Mes offres']);
+        return response()->json($offer->load('company'), 201);
     }
 
-    #[Authorize('create', Offer::class)]
-    public function create(): View
-    {
-        return view('offres.create', [
-            'companies' => Company::orderBy('nom')->get(),
-            'typesContrat' => Offer::TYPES_CONTRAT,
-        ]);
-    }
-
-    #[Authorize('create', Offer::class)]
-    public function store(OfferRequest $request): RedirectResponse
-    {
-        // L'auteur = l'utilisateur connecté, jamais une valeur du formulaire
-        $request->user()->offers()->create($request->validated());
-
-        return to_route('offres.index')->with('success', 'Offre ajoutée avec succès.');
-    }
-
-    public function show(Offer $offer): View
-    {
-        $offer->load('company', 'user', 'candidats');
-
-        return view('offres.show', compact('offer'));
-    }
-
-    #[Authorize('update', 'offer')] // 'offer' = nom du paramètre dans l'URL
-    public function edit(Offer $offer): View
-    {
-        return view('offres.edit', [
-            'offer' => $offer,
-            'companies' => Company::orderBy('nom')->get(),
-            'typesContrat' => Offer::TYPES_CONTRAT,
-        ]);
-    }
-
+    // PUT ou PATCH /api/offres/{offer} : l'admin, ou l'éditeur auteur de l'offre (OfferPolicy::update)
     #[Authorize('update', 'offer')]
-    public function update(OfferRequest $request, Offer $offer): RedirectResponse
+    public function update(OfferRequest $request, Offer $offer)
     {
         $offer->update($request->validated());
 
-        return to_route('offres.index')->with('success', 'Offre modifiée avec succès.');
+        return $offer->load('company');
     }
 
+    // DELETE /api/offres/{offer} : admin uniquement (OfferPolicy::delete)
     #[Authorize('delete', 'offer')]
-    public function destroy(Offer $offer): RedirectResponse
+    public function destroy(Offer $offer)
     {
         $offer->delete();
 
-        return to_route('offres.index')->with('success', 'Offre supprimée avec succès.');
+        return response()->noContent(); // 204
     }
 }
