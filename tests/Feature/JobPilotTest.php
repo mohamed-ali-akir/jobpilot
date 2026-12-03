@@ -28,6 +28,40 @@ test('la fiche d\'une entreprise ne recharge pas l\'entreprise pour chaque offre
     expect($lectures)->toBe(1);
 });
 
+test('« Mes offres » ne relit pas l\'auteur, déjà connecté', function () {
+    $auteur = User::factory()->editeur()->create();
+    Offer::factory()->for($auteur)->count(2)->create();
+    $this->actingAs($auteur);
+
+    $lectures = 0;
+    DB::listen(function ($requete) use (&$lectures) {
+        if (str_contains($requete->sql, 'from "users"')) {
+            $lectures++;
+        }
+    });
+
+    $this->get(route('offres.mine'))->assertOk()->assertSee('Publiée par '.e($auteur->name), false);
+
+    expect($lectures)->toBe(0);
+});
+
+test('la page d\'une offre ne cherche pas de candidature pour un éditeur', function () {
+    $offer = Offer::factory()->create();
+    $this->actingAs(User::factory()->editeur()->create());
+
+    $recherches = 0;
+    DB::listen(function ($requete) use (&$recherches) {
+        if (str_contains($requete->sql, 'candidat')) {
+            $recherches++;
+        }
+    });
+
+    $this->get(route('offres.show', $offer))->assertOk();
+
+    // L'éditeur voit la liste des candidats (une requête), mais pas de recherche de sa propre fiche
+    expect($recherches)->toBe(1);
+});
+
 test('toutes les pages s\'affichent', function () {
     $offer = Offer::factory()->create();
     $candidat = Candidat::factory()->create();

@@ -31,8 +31,9 @@ class OfferController extends Controller
     #[Authorize('create', Offer::class)]
     public function mine(Request $request): View
     {
-        $offers = $request->user()->offers()
-            ->with('company', 'user')->withCount('candidats')->latest()->paginate(10);
+        // chaperone() : l'auteur de chaque offre est l'utilisateur connecté, déjà chargé
+        $offers = $request->user()->offers()->chaperone()
+            ->with('company')->withCount('candidats')->latest()->paginate(10);
 
         return view('offres.index', ['offers' => $offers, 'titre' => 'Mes offres']);
     }
@@ -69,8 +70,11 @@ class OfferController extends Controller
         }
 
         // Candidature de l'utilisateur connecté à cette offre (null s'il n'a pas postulé) :
-        // la vue y choisit entre Postuler et Retirer et y lit la date, sans refaire la recherche
-        $maCandidature = $request->user()?->candidat?->offers()->whereKey($offer->id)->first();
+        // la vue y choisit entre Postuler et Retirer et y lit la date, sans refaire la recherche.
+        // Seul un candidat voit ce bloc (@can('candidater')) : inutile de chercher pour les autres.
+        $maCandidature = Gate::allows('candidater')
+            ? $request->user()?->candidat?->offers()->whereKey($offer->id)->first()
+            : null;
 
         return view('offres.show', compact('offer', 'maCandidature', 'voitCandidats'));
     }
