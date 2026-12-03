@@ -47,7 +47,9 @@ class CompanyController extends Controller
      */
     public function show(Company $company): View
     {
-        $company->load('offers.company', 'offers.user');
+        // chaperone() rattache l'entreprise déjà chargée à chaque offre :
+        // la carte affiche $offer->company sans une requête de plus.
+        $company->load(['offers' => fn ($offers) => $offers->chaperone()->with('user')]);
 
         return view('entreprises.show', compact('company'));
     }
