@@ -191,7 +191,10 @@ test('un admin change le rôle d\'un utilisateur', function () {
     $this->actingAs(User::factory()->admin()->create());
     $this->get(route('admin.users.index'))->assertOk()->assertSee($visiteur->email)
         // Chaque liste de rôles a un nom pour un lecteur d'écran
-        ->assertSee('aria-label="Rôle de '.e($visiteur->name).'"', false);
+        ->assertSee('aria-label="Rôle de '.e($visiteur->name).'"', false)
+        // Le rôle part par un bouton, pas au premier changement de la liste
+        ->assertSee('aria-label="Enregistrer le rôle de '.e($visiteur->name).'"', false)
+        ->assertDontSee('onchange', false);
     $this->patch(route('admin.users.role', $visiteur), ['role' => 'editeur'])
         ->assertSessionHas('success');
 
