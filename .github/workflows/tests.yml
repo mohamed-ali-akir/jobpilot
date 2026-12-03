@@ -47,3 +47,68 @@ jobs:
 
       - name: Run CI Checks
         run: composer ci:check
+
+  # La base du projet est SQLite, mais une installation peut tourner sous MySQL ou MariaDB :
+  # leurs migrations font deux allers-retours et les index des listes y sont vérifiés.
+  migrations-mysql:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - driver: mysql
+            image: mysql:8.4@sha256:8ab06871f85315a16804c7d32308089e969b40760267cac32ba7f7c5e62de090
+          - driver: mariadb
+            image: mariadb:11.8@sha256:18a884978dccdcf201eafc7a38d0ca86fec6d37000abf68da951337e1abb4529
+
+    services:
+      base:
+        image: ${{ matrix.image }}
+        env:
+          # Base jetable du job, joignable seulement depuis le runner : pas de mot de passe.
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+          MYSQL_DATABASE: jobpilot
+        ports:
+          - 3306:3306
+
+    env:
+      DB_CONNECTION: ${{ matrix.driver }}
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3306'
+      DB_DATABASE: jobpilot
+      DB_USERNAME: root
+      DB_PASSWORD: ''
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: '8.5'
+          tools: composer:v2
+          coverage: none
+
+      - name: Installation
+        run: |
+          composer install --no-interaction --no-progress
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Attente de la base
+        run: timeout 120 bash -c 'until php -r "new PDO(\"mysql:host=127.0.0.1;port=3306\", \"root\", \"\");" 2>/dev/null; do sleep 2; done'
+
+      - name: Migrations, deux allers-retours
+        run: |
+          php artisan migrate --force
+          php artisan migrate:reset --force
+          php artisan migrate --force
+          php artisan migrate:reset --force
+          php artisan migrate --force
+
+      - name: Index des listes
+        run: php artisan test tests/Feature/PaginationTest.php --filter=index

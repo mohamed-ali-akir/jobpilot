@@ -11,7 +11,9 @@ return new class extends Migration
      * Index sur les clés étrangères qui filtrent les listes : offres d'une entreprise,
      * « Mes offres » (triées par date) et candidats d'une offre.
      * SQLite (la base du projet) ne crée pas d'index pour une clé étrangère.
-     * MySQL et MariaDB en créent déjà un : on ne le double pas.
+     * MySQL et MariaDB en créent déjà un : on ne le double pas. L'index à deux
+     * colonnes de « Mes offres », qu'elles ne créent pas seules, leur est posé
+     * par la migration du 03/12.
      */
     public function up(): void
     {
