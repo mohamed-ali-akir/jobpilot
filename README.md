@@ -91,7 +91,7 @@ composer audit      # failles connues des dépendances PHP (la CI le lance aussi
 npm audit           # pareil pour les dépendances npm (la CI échoue à partir du niveau « high »)
 ```
 
-Les tests utilisent une base SQLite en mémoire. Ils couvrent :
+Les tests utilisent une base SQLite en mémoire. La CI rejoue aussi les migrations sous MySQL 8.4 et MariaDB 11.8 (deux allers-retours) et y vérifie les index des listes. Les tests couvrent :
 
 - le CRUD des offres, des entreprises et des candidats (`JobPilotTest`) ;
 - la matrice des droits, rôle par rôle (`OffreAutorisationTest`, `DonneesAutorisationTest`, `CandidatureTest`) ;
