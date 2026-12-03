@@ -51,8 +51,13 @@
                 this.showForm = false;
                 await $wire.loadPasskeys();
             } catch (e) {
-                if (e.constructor?.name !== 'UserCancelledError') {
-                    this.error = e.message;
+                // e.name et non e.constructor.name : la compilation renomme les classes.
+                // Le texte vient de lang/fr.json, pas du message anglais de la bibliothèque.
+                if (e?.name !== 'UserCancelledError') {
+                    this.error = {
+                        NotSupportedError: @js(__('Passkeys are not supported in this browser.')),
+                        PasskeyExistsError: @js(__('This device is already registered as a passkey.')),
+                    }[e?.name] ?? @js(__('The passkey could not be used. Please try again.'));
                 }
             } finally {
                 this.loading = false;
