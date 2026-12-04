@@ -29,6 +29,11 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
 
+        // Sans e-mail vérifié, aucun droit : les routes protégées passent déjà par le
+        // middleware verified, et les vues (@can) ne montrent plus des liens qui ne
+        // mèneraient qu'à la page de vérification. null = on continue vers la règle normale.
+        Gate::before(fn (User $user) => $user->hasVerifiedEmail() ? null : false);
+
         // Gates : autorisations générales, qui ne portent pas sur un modèle précis
         Gate::define('gerer-utilisateurs', fn (User $user) => $user->isAdmin());
         Gate::define('gerer-donnees', fn (User $user) => $user->hasRole(Role::Editeur, Role::Admin));

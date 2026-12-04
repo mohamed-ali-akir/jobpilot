@@ -62,8 +62,9 @@ class OfferController extends Controller
 
         // La liste des candidats n'est chargée que pour ceux qui ont le droit de la voir :
         // éditeur ou admin, avec un e-mail vérifié comme pour la liste des candidats elle-même
-        // (cette page est publique, donc la route ne passe pas par le middleware verified)
-        $voitCandidats = $request->user()?->hasVerifiedEmail() === true && Gate::allows('gerer-donnees');
+        // (cette page est publique, donc la route ne passe pas par le middleware verified ;
+        // c'est Gate::before, dans AppServiceProvider, qui refuse tout droit sans e-mail vérifié)
+        $voitCandidats = Gate::allows('gerer-donnees');
 
         if ($voitCandidats) {
             $offer->load('candidats');
