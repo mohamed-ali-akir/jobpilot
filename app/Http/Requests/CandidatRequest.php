@@ -38,6 +38,7 @@ class CandidatRequest extends FormRequest
         return [
             'firstname.required' => 'Le prénom est obligatoire.',
             'lastname.required' => 'Le nom est obligatoire.',
+            'offers.array' => 'La liste des offres n\'est pas valide.',
             'offers.*.integer' => 'Une des offres sélectionnées n\'est pas valide.',
             'offers.*.distinct' => 'Une offre est sélectionnée deux fois.',
             'offers.*.exists' => 'Une des offres sélectionnées n\'existe pas.',

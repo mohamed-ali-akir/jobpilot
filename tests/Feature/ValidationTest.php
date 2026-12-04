@@ -32,6 +32,22 @@ test('une offre cochée deux fois ou inexistante est refusée pour un candidat',
     expect(Candidat::count())->toBe(0);
 });
 
+test('une liste d\'offres envoyée en texte revient au formulaire avec un message', function () {
+    $this->withoutVite();
+    Offer::factory()->create();
+
+    // Requête forgée : « offers » en texte au lieu d'un tableau. Le formulaire, réaffiché
+    // avec l'ancienne saisie, plantait (in_array sur une chaîne) au lieu de montrer l'erreur.
+    $this->actingAs($this->admin)
+        ->from(route('candidats.create'))
+        ->followingRedirects()
+        ->post(route('candidats.store'), ['firstname' => 'Nabil', 'lastname' => 'Martin', 'offers' => 'abc'])
+        ->assertOk()
+        ->assertSee('La liste des offres n&#039;est pas valide.', false);
+
+    expect(Candidat::count())->toBe(0);
+});
+
 test('un candidat peut être enregistré sans aucune offre', function () {
     $this->actingAs($this->admin)
         ->post(route('candidats.store'), ['firstname' => 'Nabil', 'lastname' => 'Martin'])
