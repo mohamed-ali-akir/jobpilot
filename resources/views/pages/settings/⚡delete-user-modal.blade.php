@@ -1,7 +1,9 @@
 <?php
 
 use App\Concerns\PasswordValidationRules;
+use App\Enums\Role;
 use App\Livewire\Actions\Logout;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
@@ -19,7 +21,17 @@ new class extends Component {
             'password' => $this->currentPasswordRules(),
         ]);
 
-        tap(Auth::user(), $logout(...))->delete();
+        $user = Auth::user();
+
+        // Le dernier administrateur ne peut pas partir : plus personne ne pourrait
+        // gérer les rôles ni les entreprises (il ne peut déjà pas changer son propre rôle).
+        if ($user->isAdmin() && ! User::where('role', Role::Admin)->whereKeyNot($user->getKey())->exists()) {
+            $this->addError('compte', 'Vous êtes le seul administrateur : donnez ce rôle à un autre compte avant de supprimer le vôtre.');
+
+            return;
+        }
+
+        tap($user, $logout(...))->delete();
 
         $this->redirect('/', navigate: true);
     }
@@ -33,6 +45,8 @@ new class extends Component {
             <flux:subheading>
                 {{ __('Once your account is deleted, all of its resources and data will be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.') }}
             </flux:subheading>
+
+            <flux:error name="compte" />
         </div>
 
         <flux:input wire:model="password" :label="__('Password')" type="password" viewable />
