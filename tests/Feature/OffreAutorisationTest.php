@@ -173,6 +173,11 @@ test('un admin modifie n\'importe quelle offre', function () {
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('offres.edit', $offer))
         ->assertOk();
+
+    // L'offre d'un autre auteur est vraiment modifiée, pas seulement son formulaire affiché
+    $this->put(route('offres.update', $offer), donneesOffre(['name' => 'Titre changé par l\'admin']))
+        ->assertRedirect(route('offres.index'));
+    expect($offer->fresh()->name)->toBe('Titre changé par l\'admin');
 });
 
 test('un admin peut supprimer une offre', function () {

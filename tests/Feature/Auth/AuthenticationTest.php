@@ -32,7 +32,9 @@ test('users can not authenticate with invalid password', function () {
         'password' => 'wrong-password',
     ]);
 
-    $response->assertSessionHasErrorsIn('email');
+    // assertSessionHasErrorsIn('email') visait un sac d'erreurs nommé « email » sans clé :
+    // il passait dès qu'une erreur quelconque existait. On vérifie le champ lui-même.
+    $response->assertSessionHasErrors('email');
 
     $this->assertGuest();
 });
