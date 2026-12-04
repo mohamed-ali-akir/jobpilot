@@ -51,16 +51,21 @@ jobs:
   # La base du projet est SQLite, mais une installation peut tourner sous MySQL ou MariaDB :
   # leurs migrations font deux allers-retours et les index des listes y sont vérifiés.
   migrations-mysql:
+    # Nom court dans l'onglet Checks, au lieu de l'image et de son empreinte complète.
+    name: migrations (${{ matrix.name }})
     runs-on: ubuntu-latest
 
     strategy:
       fail-fast: false
       matrix:
+        # Images épinglées par l'empreinte de l'index multi-architecture de la balise.
         include:
-          - driver: mysql
-            image: mysql:8.4@sha256:8ab06871f85315a16804c7d32308089e969b40760267cac32ba7f7c5e62de090
-          - driver: mariadb
-            image: mariadb:11.8@sha256:18a884978dccdcf201eafc7a38d0ca86fec6d37000abf68da951337e1abb4529
+          - name: MySQL 8.4
+            driver: mysql
+            image: mysql:8.4@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5
+          - name: MariaDB 11.8
+            driver: mariadb
+            image: mariadb:11.8@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24
 
     services:
       base:
