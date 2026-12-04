@@ -59,6 +59,25 @@ test('email is not verified with invalid hash', function () {
     expect($user->fresh()->hasVerifiedEmail())->toBeFalse();
 });
 
+test('an expired verification link shows a French message', function () {
+    $this->withoutVite();
+    $user = User::factory()->unverified()->create();
+
+    $verificationUrl = URL::temporarySignedRoute(
+        'verification.verify',
+        now()->subMinute(),
+        ['id' => $user->id, 'hash' => sha1($user->email)],
+    );
+
+    // Le framework répond « Invalid signature. » : la page 403 le remplace par une phrase en français
+    $this->actingAs($user)->get($verificationUrl)
+        ->assertForbidden()
+        ->assertSee('Ce lien n&#039;est plus valide', false)
+        ->assertDontSee('Invalid signature.');
+
+    expect($user->fresh()->hasVerifiedEmail())->toBeFalse();
+});
+
 test('already verified user visiting verification link is redirected without firing event again', function () {
     $user = User::factory()->create([
         'email_verified_at' => now(),

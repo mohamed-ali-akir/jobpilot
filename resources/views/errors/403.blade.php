@@ -3,6 +3,9 @@
     $message = $exception->getMessage();
     if ($message === '' || $message === 'This action is unauthorized.') {
         $message = "Vous n'avez pas les droits nécessaires pour cette action.";
+    } elseif ($message === 'Invalid signature.') {
+        // Lien signé (vérification de l'e-mail) expiré ou modifié : message anglais du framework
+        $message = "Ce lien n'est plus valide : il a expiré ou il a été modifié.";
     }
 @endphp
 

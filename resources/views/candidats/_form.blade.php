@@ -1,5 +1,6 @@
 {{-- Champs communs aux formulaires create et edit ($candidat est null en création) --}}
-@php($selected = old('offers', $candidat?->offers->pluck('id')->all() ?? []))
+{{-- (array) : une requête forgée qui envoie « offers » en texte revient ici après l'échec de la validation --}}
+@php($selected = (array) old('offers', $candidat?->offers->pluck('id')->all() ?? []))
 
 <div class="grid gap-5 sm:grid-cols-2">
     <flux:input name="firstname" label="Prénom" :value="old('firstname', $candidat?->firstname)" required />
@@ -18,6 +19,9 @@
     @empty
         <flux:text size="sm">Aucune offre disponible.</flux:text>
     @endforelse
+    @error('offers')
+        <flux:text size="sm" class="text-red-600">{{ $message }}</flux:text>
+    @enderror
     @error('offers.*')
         <flux:text size="sm" class="text-red-600">{{ $message }}</flux:text>
     @enderror

@@ -79,7 +79,7 @@ Un compte créé par le formulaire d'inscription a le rôle Visiteur et doit vé
 | Modifier ou supprimer une entreprise ou un candidat | non | non | non | non | oui |
 | Changer le rôle d'un compte | non | non | non | non | oui |
 
-Un admin ne peut pas changer son propre rôle. À part la page de profil et ses réglages, tout ce qui demande un compte demande aussi un e-mail vérifié.
+Un admin ne peut pas changer son propre rôle, et le dernier admin ne peut pas supprimer son compte. À part la page de profil et ses réglages, tout ce qui demande un compte demande aussi un e-mail vérifié : avant la vérification, aucun lien réservé à un rôle n'est affiché.
 
 ## Tests
 

@@ -173,6 +173,11 @@ test('un admin modifie n\'importe quelle offre', function () {
     $this->actingAs(User::factory()->admin()->create())
         ->get(route('offres.edit', $offer))
         ->assertOk();
+
+    // L'offre d'un autre auteur est vraiment modifiée, pas seulement son formulaire affiché
+    $this->put(route('offres.update', $offer), donneesOffre(['name' => 'Titre changé par l\'admin']))
+        ->assertRedirect(route('offres.index'));
+    expect($offer->fresh()->name)->toBe('Titre changé par l\'admin');
 });
 
 test('un admin peut supprimer une offre', function () {
@@ -327,6 +332,36 @@ test('un compte non vérifié voit quand même les offres et son profil', functi
     $this->get(route('offres.index'))->assertOk();
     $this->get(route('offres.show', $offer))->assertOk();
     $this->get(route('profil'))->assertOk();
+});
+
+test('un compte non vérifié ne voit pas de liens qui mènent à la vérification', function () {
+    $this->withoutVite();
+    $editeur = User::factory()->editeur()->unverified()->create();
+    $offer = Offer::factory()->for($editeur)->create();
+
+    // Éditeur non vérifié : ni bouton Modifier, ni « Voir l'entreprise », ni menus réservés
+    $this->actingAs($editeur)
+        ->get(route('offres.show', $offer))
+        ->assertOk()
+        ->assertDontSee(route('offres.edit', $offer))
+        ->assertDontSee(route('entreprises.show', $offer->company))
+        ->assertDontSee(route('entreprises.index'))
+        ->assertDontSee(route('offres.mine'));
+
+    // Candidat non vérifié : pas de bouton Postuler ni de « Mes candidatures »
+    $this->actingAs(User::factory()->candidat()->unverified()->create())
+        ->get(route('offres.show', $offer))
+        ->assertOk()
+        ->assertDontSee(route('candidatures.store', $offer))
+        ->assertDontSee(route('candidatures.index'));
+
+    // Une fois vérifié, l'éditeur retrouve ses liens
+    $editeur->markEmailAsVerified();
+    $this->actingAs($editeur->fresh())
+        ->get(route('offres.show', $offer))
+        ->assertSee(route('offres.edit', $offer))
+        ->assertSee(route('entreprises.show', $offer->company))
+        ->assertSee(route('entreprises.index'));
 });
 
 test('un admin non vérifié ne voit pas les candidats d\'une offre', function () {
