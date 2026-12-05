@@ -128,7 +128,7 @@ L'application n'appelle aucun LLM (aucune dépendance ni aucun appel vers Gemini
 
 | # | Gravité | Constat | Piste |
 |---|---|---|---|
-| A07-1 | moyenne | Énumération des comptes : « Mot de passe oublié » répond « Aucun compte ne correspond à cette adresse e-mail » (`lang/fr/passwords.php:10`, message renvoyé par Fortify quand le compte n'existe pas). | Toujours afficher le message de succès (réponse `FailedPasswordResetLinkRequestResponse` personnalisée), avec un test qui compare les deux réponses. |
+| A07-1 | moyenne | Énumération des comptes : « Mot de passe oublié » répond « Aucun compte ne correspond à cette adresse e-mail » (`lang/fr/passwords.php:11`, message renvoyé par Fortify quand le compte n'existe pas). | Toujours afficher le message de succès (réponse `FailedPasswordResetLinkRequestResponse` personnalisée), avec un test qui compare les deux réponses. |
 | A07-2 | moyenne | Inscription et demande de lien de réinitialisation sans limite de débit par IP (routes Fortify `register.store` et `password.email`, sans `throttle`) : création de comptes en masse, envoi d'e-mails en rafale vers des adresses différentes. | `throttle` sur ces routes (via un middleware de groupe ou `RateLimiter`), test sur la 7ᵉ requête → 429. |
 | A07-3 | moyenne | Changer son mot de passe ne déconnecte pas les autres sessions (`⚡security.blade.php:82`) ; le middleware `AuthenticateSession` n'est pas activé. Une session volée reste valide. | `Auth::logoutOtherDevices()` après la mise à jour ou middleware `auth.session`, avec un test. |
 
@@ -173,11 +173,17 @@ L'application n'appelle aucun LLM (aucune dépendance ni aucun appel vers Gemini
 - Déclencheur `pull_request` (jamais `pull_request_target`), sauté pour les brouillons et les PR venues d'un fork.
 - Un premier job, sans action tierce, vérifie la présence du secret `CLAUDE_CODE_OAUTH_TOKEN` ; s'il manque, la revue est sautée avec un avis et la PR reste verte.
 - `anthropics/claude-code-action` et `actions/checkout` épinglés par SHA, `persist-credentials: false`, permissions `contents: read` et `pull-requests: write` ; jeton GitHub du job, donc pas de `id-token: write`.
-- Garde-fous LLM appliqués au workflow lui-même : le prompt déclare le contenu de la PR non fiable (LLM01) ; outils limités à la lecture (`Read`, `Grep`, `Glob`, `git diff`, `git log`, `gh pr diff/view`) et au commentaire `gh pr comment`, mode de permission `default` pour que cette liste soit stricte, écriture et poussée interdites (LLM06) ; `--max-turns 30` et `timeout-minutes: 20` (LLM10) ; le commentaire est du texte Markdown, rien n'est exécuté à partir de la sortie (LLM05).
-- Un constat critique fait échouer le job (sortie structurée `critiques` > 0).
+- Le diff, la liste des fichiers et le journal de la PR sont préparés par une étape shell déterministe (`.audit-ia/pr.diff`, `pr.stat`, `pr.log`) ; aucun texte de PR (titre, corps, branche) n'est interpolé dans un bloc `run:`.
+- Avant la revue, toute configuration d'agent apportée par la PR (`CLAUDE.md`, `AGENTS.md`, `.mcp.json`, dossiers `.claude/`), à toute profondeur, est retirée de l'espace de travail : elle reste visible dans le diff mais ne pilote pas l'agent.
+- **Ce que l'agent peut faire** : lire des fichiers avec `Read`, `Grep` et `Glob` (le diff préparé, le code à la tête de la PR, `docs/OWASP.md`), puis rendre un JSON validé par un schéma strict (`critiques`, `elevees`, `moyennes`, `faibles`, `summary_markdown`).
+- **Ce qu'il ne peut pas faire** : aucun `Bash` (donc ni `git`, ni `gh`, ni `git diff --no-index`/`--output=` qui permettraient de lire ou d'écrire hors du dépôt), aucune écriture (`Edit`, `Write`…), aucun accès réseau (`WebFetch`, `WebSearch`), aucun sous-agent, aucune publication. Les jetons (`CLAUDE_CODE_OAUTH_TOKEN`, jeton GitHub du job) restent dans l'environnement du processus : la lecture de `/proc` est donc interdite (`Read(/proc/**)`), pour que `/proc/self/environ` ne puisse pas les exposer.
+- Garde-fous LLM appliqués au workflow lui-même : le prompt déclare le contenu de la PR non fiable (LLM01) ; outils réduits à la lecture, publication confiée au workflow (LLM06) ; `--max-turns 30` et `timeout-minutes: 20` (LLM10) ; la sortie n'est jamais exécutée : elle passe par l'environnement et `jq`, puis est publiée en texte Markdown (LLM05).
+- Publication : une étape shell crée ou met à jour **un seul** commentaire, repéré par le marqueur `<!-- audit-ia -->`, via `jq` et `gh api`.
+- Fail-closed : sortie structurée absente ou invalide, le job échoue ; un constat critique (`critiques` > 0) fait aussi échouer le job.
 
 ## Historique
 
 | Date | Commit | Changement |
 |---|---|---|
 | 2026-12-05 | `5650421` | Premier audit OWASP Top 10 2025 : 0 critique, 0 élevé, 5 moyens, 7 faibles ; ajout de la revue IA des PR. |
+| 2026-12-05 | `5650421` | Revue IA durcie : agent limité à `Read`, `Grep`, `Glob` (plus de `git diff` ni de `gh pr comment`), `/proc` interdit, configuration d'agent de la PR retirée, commentaire publié par le workflow, échec si la sortie est invalide ; référence A07-1 corrigée (`passwords.php:11`). |
