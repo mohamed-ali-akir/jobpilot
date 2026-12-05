@@ -15,6 +15,12 @@ Application Laravel de gestion d'offres d'emploi : des éditeurs publient des of
 - **Comptes** : inscription, vérification de l'e-mail, mot de passe oublié, double authentification et clés d'accès (fournis par le starter kit Laravel et Fortify).
 - **Interface en français**, y compris les messages de validation.
 
+## Aperçu
+
+| Offres filtrées sur Paris | Fiche d'offre et ses candidats | Utilisateurs et rôles |
+|---|---|---|
+| ![Liste des offres d'emploi filtrée sur la ville de Paris](docs/captures/jobpilot-offres.png) | ![Fiche d'une offre avec la liste des candidats qui y ont postulé](docs/captures/jobpilot-fiche.png) | ![Page d'administration listant les utilisateurs et leur rôle](docs/captures/jobpilot-roles.png) |
+
 ## Stack
 
 | Couche | Outil | Version |
@@ -61,7 +67,7 @@ Ils sont créés par `database/seeders/DatabaseSeeder.php`. Le mot de passe est 
 | `candidat@jobpilot.test` | Lina Martin | Candidat (2 candidatures) |
 | `visiteur@jobpilot.test` | Victor Visiteur | Visiteur |
 
-Le seeder crée aussi 4 entreprises, 8 offres réparties au hasard entre les deux éditeurs, et 6 candidats sans compte.
+Le seeder crée aussi 4 entreprises fictives (Brico Horizon, Maison Lumière…), 8 offres réparties au hasard entre les deux éditeurs, et 6 candidats sans compte.
 
 Un compte créé par le formulaire d'inscription a le rôle Visiteur et doit vérifier son e-mail. En local, aucun e-mail ne part : le lien de vérification est écrit dans `storage/logs/laravel.log`.
 
@@ -145,13 +151,13 @@ php artisan route:list --except-vendor   # toutes les routes de l'application
 
 ## Limites connues
 
-- Pas de recherche ni de filtre sur les offres.
+- La recherche et les filtres ne portent que sur la liste des offres : pas de recherche sur les entreprises, les candidats ni les comptes.
 - Les entreprises et les candidats n'ont pas d'auteur : un éditeur peut en ajouter, mais seul l'admin corrige ou supprime.
 - Une fiche candidat se résume à un prénom et un nom : pas de CV ni de message de motivation.
 - Les listes à l'intérieur d'une fiche (offres d'une entreprise ou d'un candidat, candidats d'une offre) ne sont pas paginées, pas plus que les listes de choix des formulaires (toutes les entreprises pour une offre, toutes les offres pour un candidat).
 - La limite de débit ne couvre pas les formulaires Livewire des réglages du compte.
 - Aucun e-mail n'est réellement envoyé avec la configuration fournie (`MAIL_MAILER=log`).
-- Pas de démo en ligne : le projet tourne en local, avec SQLite.
+- Pas de démo en ligne pour l'instant : le projet tourne en local, avec SQLite. Un guide d'hébergement est prêt : [docs/DEPLOIEMENT_DEMO.md](docs/DEPLOIEMENT_DEMO.md).
 
 ## Licence
 
