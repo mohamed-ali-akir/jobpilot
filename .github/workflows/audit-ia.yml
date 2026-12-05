@@ -78,6 +78,9 @@ jobs:
       - name: Revue OWASP du diff
         id: revue
         uses: anthropics/claude-code-action@55f40d5a5f8e26ab89392273c9ba4aa91db07a19 # v1.0.295
+        env:
+          # Les sous-processus de l'agent n'héritent pas des jetons de l'environnement.
+          CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # Jeton du job (limité aux permissions ci-dessus, expiré à la fin du job) :
@@ -85,11 +88,14 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           allow_fork_prs: "false"
           # Lecture seule : ni Bash, ni git, ni gh. Les jetons restent dans l'environnement
-          # du processus, d'où l'interdiction de lire /proc (/proc/self/environ…).
+          # du processus, d'où l'interdiction de lire /proc et /sys (chemins absolus : deux
+          # barres dans les règles de Claude Code). dontAsk : tout ce qui n'est pas autorisé
+          # est refusé, sans question ni bascule en mode auto.
           claude_args: >-
+            --permission-mode dontAsk
             --max-turns 30
             --allowedTools "Read,Grep,Glob"
-            --disallowedTools "Bash,Edit,MultiEdit,Write,NotebookEdit,WebFetch,WebSearch,Task,Read(/proc/**)"
+            --disallowedTools "Bash,Edit,MultiEdit,Write,NotebookEdit,WebFetch,WebSearch,Task,Read(//proc/**),Read(//sys/**)"
             --json-schema '{"type":"object","additionalProperties":false,"required":["critiques","elevees","moyennes","faibles","summary_markdown"],"properties":{"critiques":{"type":"integer","minimum":0},"elevees":{"type":"integer","minimum":0},"moyennes":{"type":"integer","minimum":0},"faibles":{"type":"integer","minimum":0},"summary_markdown":{"type":"string","minLength":1,"maxLength":60000}}}'
           prompt: |
             Dépôt : ${{ github.repository }}, PR n° ${{ github.event.pull_request.number }}.
@@ -168,8 +174,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
+          SORTIE: ${{ steps.revue.outputs.structured_output }}
         run: |
           set -euo pipefail
+          # Jamais de secret dans un commentaire public : on échoue sans afficher le texte.
+          if printf '%s' "$SORTIE" | grep -qE 'sk-ant-|ghp_|ghs_|gho_|github_pat_'; then
+            echo "::error title=Revue IA::Le commentaire contient un motif de jeton : publication refusée."
+            exit 1
+          fi
           marqueur='<!-- audit-ia -->'
           jq --arg m "$marqueur" '{body: ($m + "\n## Revue de sécurité IA (OWASP Top 10 2025)\n\n"
               + "Critique : \(.critiques) · Élevée : \(.elevees) · Moyenne : \(.moyennes) · Faible : \(.faibles)\n\n"
