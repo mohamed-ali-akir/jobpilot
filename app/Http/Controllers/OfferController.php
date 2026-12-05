@@ -10,7 +10,6 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Routing\Attributes\Controllers\Middleware;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 // Connexion obligatoire, SAUF pour consulter les offres (liste et détail)
@@ -39,23 +38,26 @@ class OfferController extends Controller
     }
 
     /**
-     * Critères de recherche lus dans l'URL (?q=…&ville=…&contrat=…), bornés en longueur.
+     * Critères de recherche lus dans l'URL (?q=…&ville=…&contrat=…), de façon tolérante :
+     * une requête GET ne doit jamais rediriger. Contrat hors liste ou valeur non textuelle :
+     * ignoré ; q et ville : tronqués à 100 caractères.
      *
      * @return array{q: string, ville: string, contrat: string}
      */
     private function filtres(Request $request): array
     {
-        $donnees = $request->validate([
-            'q' => ['nullable', 'string', 'max:100'],
-            'ville' => ['nullable', 'string', 'max:100'],
-            'contrat' => ['nullable', 'string', Rule::in(Offer::TYPES_CONTRAT)],
-        ]);
+        $contrat = $request->query('contrat');
 
         return [
-            'q' => trim($donnees['q'] ?? ''),
-            'ville' => trim($donnees['ville'] ?? ''),
-            'contrat' => $donnees['contrat'] ?? '',
+            'q' => $this->texteBorne($request->query('q')),
+            'ville' => $this->texteBorne($request->query('ville')),
+            'contrat' => is_string($contrat) && in_array($contrat, Offer::TYPES_CONTRAT, true) ? $contrat : '',
         ];
+    }
+
+    private function texteBorne(mixed $valeur): string
+    {
+        return is_string($valeur) ? trim(mb_substr(trim($valeur), 0, 100)) : '';
     }
 
     // « Mes offres » : seulement celles de l'utilisateur connecté

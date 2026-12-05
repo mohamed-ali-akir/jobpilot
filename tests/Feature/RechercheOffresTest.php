@@ -66,9 +66,32 @@ test('une apostrophe dans la recherche ne casse rien', function () {
     $this->get(route('offres.index', ['q' => "' OR 1=1 --"]))->assertOk();
 });
 
-test('un type de contrat inconnu ou une saisie trop longue est refusé', function () {
-    $this->get(route('offres.index', ['contrat' => 'Bénévolat']))->assertSessionHasErrors('contrat');
-    $this->get(route('offres.index', ['q' => str_repeat('a', 101)]))->assertSessionHasErrors('q');
+test('un type de contrat inconnu est ignoré, sans redirection', function () {
+    Offer::factory()->create(['name' => 'Offre CDI', 'type_contrat' => 'CDI']);
+    Offer::factory()->create(['name' => 'Offre CDD', 'type_contrat' => 'CDD']);
+
+    $reponse = $this->get(route('offres.index', ['contrat' => 'Bénévolat']));
+
+    $reponse->assertOk();
+    expect($reponse->viewData('filtres')['contrat'])->toBe('')
+        ->and(nomsDesOffres($reponse))->toHaveCount(2);
+});
+
+test('une saisie trop longue est tronquée à 100 caractères, sans redirection', function () {
+    foreach (['q', 'ville'] as $champ) {
+        $reponse = $this->get(route('offres.index', [$champ => str_repeat('a', 150)]));
+
+        $reponse->assertOk();
+        expect($reponse->viewData('filtres')[$champ])->toBe(str_repeat('a', 100));
+    }
+});
+
+test('une valeur non textuelle dans l\'URL est ignorée', function () {
+    $this->get('/offres?q[]=x&contrat[]=CDI')->assertOk();
+});
+
+test('les champs texte du formulaire sont limités à 100 caractères', function () {
+    $this->get(route('offres.index'))->assertOk()->assertSee('maxlength="100"', false);
 });
 
 test('la saisie est échappée dans le formulaire', function () {
