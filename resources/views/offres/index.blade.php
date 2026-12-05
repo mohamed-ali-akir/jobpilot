@@ -13,6 +13,24 @@
         @endcan
     </div>
 
+    {{-- Recherche : formulaire GET, les critères restent dans l'URL (et dans la pagination) --}}
+    <form method="GET" action="{{ route($routeListe) }}" class="mb-6 grid gap-3 md:grid-cols-4">
+        <flux:input name="q" maxlength="100" :value="$filtres['q']" placeholder="Titre ou entreprise" aria-label="Titre ou entreprise" icon="magnifying-glass" />
+        <flux:input name="ville" maxlength="100" :value="$filtres['ville']" placeholder="Ville" aria-label="Ville" icon="map-pin" />
+        <flux:select name="contrat" aria-label="Type de contrat">
+            <option value="">Tous les contrats</option>
+            @foreach ($typesContrat as $type)
+                <option value="{{ $type }}" @selected($filtres['contrat'] === $type)>{{ $type }}</option>
+            @endforeach
+        </flux:select>
+        <div class="flex gap-2">
+            <flux:button type="submit" variant="primary">Rechercher</flux:button>
+            @if (array_filter($filtres))
+                <flux:button :href="route($routeListe)">Réinitialiser</flux:button>
+            @endif
+        </div>
+    </form>
+
     <div class="grid gap-4 md:grid-cols-2">
         @forelse ($offers as $offer)
             <x-offre-card :offer="$offer">
@@ -30,7 +48,7 @@
                 @endcan
             </x-offre-card>
         @empty
-            <flux:text>Aucune offre pour le moment.</flux:text>
+            <flux:text>{{ array_filter($filtres) ? 'Aucune offre ne correspond à votre recherche.' : 'Aucune offre pour le moment.' }}</flux:text>
         @endforelse
     </div>
 
