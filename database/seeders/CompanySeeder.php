@@ -12,7 +12,8 @@ class CompanySeeder extends Seeder
      */
     public function run(): void
     {
-        foreach (['Bricoman', 'Leroy Merlin', 'Amazon', 'Boulanger'] as $nom) {
+        // Noms fictifs : aucune marque réelle dans les données de démonstration.
+        foreach (['Brico Horizon', 'Maison Lumière', 'Logistique Nébuleuse', 'Boulangerie Atlas'] as $nom) {
             Company::create(['nom' => $nom]);
         }
     }
