@@ -134,6 +134,7 @@ php artisan route:list --except-vendor   # toutes les routes de l'application
 
 ## Sécurité
 
+- Audit OWASP Top 10 (2025) assisté par IA : [docs/OWASP.md](docs/OWASP.md), revue IA sur chaque PR.
 - Les routes protégées passent par `auth` et `verified`, puis par un contrôle de rôle quand l'action est réservée : middleware `role`, Policy ou Gate.
 - Les boutons d'action ne s'affichent que pour ceux qui ont le droit (`@can`), et le serveur revérifie à chaque requête.
 - L'auteur d'une offre est toujours l'utilisateur connecté, jamais une valeur du formulaire.
