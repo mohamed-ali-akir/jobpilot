@@ -14,7 +14,8 @@ function nomsDesOffres($reponse): array
 test('le texte cherche dans le titre et dans le nom de l\'entreprise', function () {
     $acme = Company::factory()->create(['nom' => 'Acme Logistique']);
     Offer::factory()->for($acme)->create(['name' => 'Cariste']);
-    Offer::factory()->create(['name' => 'Développeur web']);
+    // La factory réutilise une entreprise existante au hasard : on impose une autre entreprise
+    Offer::factory()->for(Company::factory())->create(['name' => 'Développeur web']);
 
     expect(nomsDesOffres($this->get(route('offres.index', ['q' => 'dévelop']))))->toBe(['Développeur web']);
     expect(nomsDesOffres($this->get(route('offres.index', ['q' => 'acme']))))->toBe(['Cariste']);
@@ -112,7 +113,8 @@ test('« Mes offres » se filtre aussi, sans montrer les offres des autres', fun
     $editeur = User::factory()->editeur()->create();
     Offer::factory()->for($editeur)->create(['name' => 'Mienne Lyon', 'address' => 'Lyon']);
     Offer::factory()->for($editeur)->create(['name' => 'Mienne Paris', 'address' => 'Paris']);
-    Offer::factory()->create(['name' => 'Autre Lyon', 'address' => 'Lyon']);
+    // La factory réutilise un éditeur existant au hasard : on impose un autre auteur
+    Offer::factory()->for(User::factory()->editeur())->create(['name' => 'Autre Lyon', 'address' => 'Lyon']);
 
     expect(nomsDesOffres($this->actingAs($editeur)->get(route('offres.mine', ['ville' => 'Lyon']))))
         ->toBe(['Mienne Lyon']);
