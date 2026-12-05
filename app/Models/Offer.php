@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use Database\Factories\OfferFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -32,6 +34,36 @@ class Offer extends Model
         return [
             'date_debut' => 'date',
         ];
+    }
+
+    /**
+     * Filtre la liste : texte (titre ou entreprise), ville (le champ « address »)
+     * et type de contrat. Un critère vide est ignoré. Les % et _ saisis sont échappés
+     * pour être cherchés tels quels ; les valeurs passent par des paramètres liés.
+     *
+     * @param  Builder<Offer>  $query
+     * @param  array{q?: ?string, ville?: ?string, contrat?: ?string}  $filtres
+     */
+    #[Scope]
+    protected function filtrer(Builder $query, array $filtres): void
+    {
+        $like = fn (string $valeur): string => '%'.preg_replace('/[!%_]/', '!$0', $valeur).'%';
+
+        if (filled($filtres['q'] ?? null)) {
+            $motif = $like($filtres['q']);
+            $query->where(function (Builder $q) use ($motif) {
+                $q->whereRaw("offers.name LIKE ? ESCAPE '!'", [$motif])
+                    ->orWhereHas('company', fn (Builder $c) => $c->whereRaw("nom LIKE ? ESCAPE '!'", [$motif]));
+            });
+        }
+
+        if (filled($filtres['ville'] ?? null)) {
+            $query->whereRaw("offers.address LIKE ? ESCAPE '!'", [$like($filtres['ville'])]);
+        }
+
+        if (in_array($filtres['contrat'] ?? null, self::TYPES_CONTRAT, true)) {
+            $query->where('type_contrat', $filtres['contrat']);
+        }
     }
 
     /**

@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Routing\Attributes\Controllers\Middleware;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 // Connexion obligatoire, SAUF pour consulter les offres (liste et détail)
@@ -19,23 +20,62 @@ use Illuminate\View\View;
 #[Middleware('throttle:60,1', only: ['store', 'update', 'destroy'])]
 class OfferController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        // paginate(10) : 10 offres par page, au lieu de charger toute la table
-        $offers = Offer::with('company', 'user')->withCount('candidats')->latest()->paginate(10);
+        $filtres = $this->filtres($request);
 
-        return view('offres.index', ['offers' => $offers, 'titre' => 'Offres d\'emploi']);
+        // paginate(10) : 10 offres par page, au lieu de charger toute la table.
+        // withQueryString() garde la recherche dans les liens de pagination.
+        $offers = Offer::with('company', 'user')->withCount('candidats')
+            ->filtrer($filtres)->latest()->paginate(10)->withQueryString();
+
+        return view('offres.index', [
+            'offers' => $offers,
+            'titre' => 'Offres d\'emploi',
+            'filtres' => $filtres,
+            'typesContrat' => Offer::TYPES_CONTRAT,
+            'routeListe' => 'offres.index',
+        ]);
+    }
+
+    /**
+     * Critères de recherche lus dans l'URL (?q=…&ville=…&contrat=…), bornés en longueur.
+     *
+     * @return array{q: string, ville: string, contrat: string}
+     */
+    private function filtres(Request $request): array
+    {
+        $donnees = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'ville' => ['nullable', 'string', 'max:100'],
+            'contrat' => ['nullable', 'string', Rule::in(Offer::TYPES_CONTRAT)],
+        ]);
+
+        return [
+            'q' => trim($donnees['q'] ?? ''),
+            'ville' => trim($donnees['ville'] ?? ''),
+            'contrat' => $donnees['contrat'] ?? '',
+        ];
     }
 
     // « Mes offres » : seulement celles de l'utilisateur connecté
     #[Authorize('create', Offer::class)]
     public function mine(Request $request): View
     {
+        $filtres = $this->filtres($request);
+
         // chaperone() : l'auteur de chaque offre est l'utilisateur connecté, déjà chargé
         $offers = $request->user()->offers()->chaperone()
-            ->with('company')->withCount('candidats')->latest()->paginate(10);
+            ->with('company')->withCount('candidats')
+            ->filtrer($filtres)->latest()->paginate(10)->withQueryString();
 
-        return view('offres.index', ['offers' => $offers, 'titre' => 'Mes offres']);
+        return view('offres.index', [
+            'offers' => $offers,
+            'titre' => 'Mes offres',
+            'filtres' => $filtres,
+            'typesContrat' => Offer::TYPES_CONTRAT,
+            'routeListe' => 'offres.mine',
+        ]);
     }
 
     #[Authorize('create', Offer::class)]
